@@ -1624,41 +1624,7 @@
         <span id="modalPlanPrice" class="font-heading text-lg font-bold text-blue-400">527.000 Gs</span>
       </div>
 
-      <div id="screenMethods" class="space-y-5">
-        <div>
-          <h3 class="font-heading text-xl font-bold text-white mb-0.5">¿Cómo querés pagar?</h3>
-          <p class="text-slate-400 text-xs">Elegí el método que más te convenga.</p>
-        </div>
-
-        <div class="space-y-3">
-          <button onclick="switchScreen('transfer')" class="w-full p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/90 transition-all text-left flex items-start gap-3.5 group">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <i data-lucide="building-2" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div>
-              <h4 class="font-heading text-sm font-bold text-white mb-0.5">Transferencia bancaria</h4>
-              <span class="text-[11px] text-slate-400 block"><span id="modalDisplayBankName">Banco Continental</span> · Alias por Cédula (CI)</span>
-            </div>
-          </button>
-
-          <button onclick="payWithPagopar()" class="w-full p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/90 transition-all text-left flex items-start gap-3.5 group">
-            <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <i data-lucide="credit-card" class="w-4 h-4 text-sky-400"></i>
-            </div>
-            <div>
-              <h4 class="font-heading text-sm font-bold text-white mb-0.5">Tarjeta / QR</h4>
-              <span class="text-[11px] text-slate-400 block">Todos los medios de pago digitales</span>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <div id="screenTransfer" class="hidden space-y-4">
-        <button onclick="switchScreen('methods')" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span>Volver</span>
-        </button>
-
+      <div id="screenTransfer" class="space-y-4">
         <div>
           <h3 class="font-heading text-xl font-bold text-white mb-0.5">Transferencia bancaria</h3>
           <p class="text-slate-400 text-xs leading-relaxed">Realizá la transferencia, adjuntá la foto del comprobante y confirmá por WhatsApp.</p>
@@ -2264,48 +2230,10 @@
       document.getElementById('modalPlanName').innerText = planName + " — Formación";
       document.getElementById('modalPlanPrice').innerText = price + " Gs";
       
-      switchScreen('methods');
+      switchScreen('transfer');
       document.getElementById('checkoutModal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
       document.documentElement.classList.add('overflow-hidden');
-    }
-
-    function payWithPagopar() {
-      const planLower = (currentPlan || '').toLowerCase();
-      let link = "https://pago.pagopar.com/86zgq"; // Default Pro
-
-      if (planLower.includes('basic') || planLower.includes('inicio')) {
-        link = "https://pago.pagopar.com/86zdi";
-      } else if (planLower.includes('pro') || planLower.includes('impulso')) {
-        link = "https://pago.pagopar.com/86zgq";
-      } else if (planLower.includes('elite')) {
-        link = "https://pago.pagopar.com/86zhg";
-      }
-
-      // Check if Admin configured custom links in Admin Panel
-      try {
-        const stored = localStorage.getItem('STEVE_DROP_DB_V1');
-        if (stored) {
-          const db = JSON.parse(stored);
-          if (db.settings) {
-            if (db.settings.pagoparPlanLinks && db.settings.pagoparPlanLinks[currentPlan]) {
-              link = db.settings.pagoparPlanLinks[currentPlan];
-            } else if ((planLower.includes('basic') || planLower.includes('inicio')) && db.settings.pagoparUrlBasic) {
-              link = db.settings.pagoparUrlBasic;
-            } else if ((planLower.includes('pro') || planLower.includes('impulso')) && db.settings.pagoparUrlPro) {
-              link = db.settings.pagoparUrlPro;
-            } else if (planLower.includes('elite') && db.settings.pagoparUrlElite) {
-              link = db.settings.pagoparUrlElite;
-            } else if (db.settings.pagoparUrl) {
-              link = db.settings.pagoparUrl;
-            }
-          }
-        }
-      } catch (e) {
-        console.error("Error reading payment URL from DB:", e);
-      }
-
-      window.open(link, '_blank');
     }
 
     function closeCheckout() {
@@ -2315,17 +2243,13 @@
     }
 
     function switchScreen(screenName) {
-      var m = document.getElementById('screenMethods');
       var t = document.getElementById('screenTransfer');
       var s = document.getElementById('screenSuccess');
 
-      if (m) m.classList.add('hidden');
       if (t) t.classList.add('hidden');
       if (s) s.classList.add('hidden');
 
-      if (screenName === 'methods' && m) {
-        m.classList.remove('hidden');
-      } else if (screenName === 'transfer' && t) {
+      if (screenName === 'transfer' && t) {
         t.classList.remove('hidden');
       } else if (screenName === 'success' && s) {
         s.classList.remove('hidden');
