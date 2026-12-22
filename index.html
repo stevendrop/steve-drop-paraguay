@@ -104,36 +104,7 @@
   <!-- Google Fonts & Speed Resource Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-  <link rel="dns-prefetch" href="https://unpkg.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              DEFAULT: '#38bdf8',
-              light: '#60a5fa',
-              dark: '#0284c7',
-            }
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-            heading: ['Plus Jakarta Sans', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <!-- FORCE SCROLL TO TOP ON PAGE LOAD -->
   <script>
     if ('scrollRestoration' in history) {
@@ -285,6 +256,8 @@
       background: rgba(56, 189, 248, 0.5);
     }
   </style>
+  <!-- Generado con tools/build-web.js. Va después de los estilos de arriba para mantener el orden -->
+  <link rel="stylesheet" href="/assets/site.css?v=3796feca2e">
 </head>
 <body class="bg-[#040711] text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
 
@@ -1068,9 +1041,9 @@
             <div id="realStoriesTrack" class="flex gap-5 transition-transform duration-500 ease-out">
               
               <!-- STORY SCREENSHOT 1: Mi Gente 4 - 41 productos vendidos / 5.635.000 Gs -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/50 hover:border-pink-400 shadow-2xl shadow-pink-500/20 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080422824.png', 'Resultados 1 Semana · Miembro Fase 3')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/50 hover:border-pink-400 shadow-2xl shadow-pink-500/20 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080422824.webp', 'Resultados 1 Semana · Miembro Fase 3')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080422824.png" loading="eager" decoding="async" alt="Mi Gente 4 - Resultados 1 Semana" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080422824.webp" loading="lazy" decoding="async" alt="Mi Gente 4 - Resultados 1 Semana" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-500/30 border border-pink-400 text-pink-300 text-[10px] font-black uppercase">MI GENTE 4</span>
                     <p class="text-xs font-bold text-white mt-1">@danicamisay_ · Resultados 1 semana (Fase 3)</p>
@@ -1079,9 +1052,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 2: Mi Gente 4 - Pedido estudiando química -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/30 hover:border-pink-400 shadow-2xl shadow-pink-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080424327.png', 'Ventas continuas mientras estudia')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/30 hover:border-pink-400 shadow-2xl shadow-pink-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080424327.webp', 'Ventas continuas mientras estudia')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080424327.png" loading="lazy" decoding="async" alt="Mi Gente 4 - @kevinn_diaz.c" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080424327.webp" loading="lazy" decoding="async" alt="Mi Gente 4 - @kevinn_diaz.c" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-500/30 border border-pink-400 text-pink-300 text-[10px] font-black uppercase">MI GENTE 4</span>
                     <p class="text-xs font-bold text-white mt-1">@kevinn_diaz.c · Vendiendo sin parar</p>
@@ -1090,9 +1063,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 3: Mi Gente 3 - Ventas antes del cole -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-sky-500/40 hover:border-sky-400 shadow-2xl shadow-sky-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080425996.png', 'Ventas antes del colegio')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-sky-500/40 hover:border-sky-400 shadow-2xl shadow-sky-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080425996.webp', 'Ventas antes del colegio')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080425996.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @not.dvxin" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080425996.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @not.dvxin" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-sky-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@not.dvxin · Racha antes del colegio</p>
@@ -1101,9 +1074,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 4: Mi Gente 3 - +30 millones en facturación -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-purple-500/40 hover:border-purple-400 shadow-2xl shadow-purple-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080427716.png', '+30 Millones en menos de 1 mes')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-purple-500/40 hover:border-purple-400 shadow-2xl shadow-purple-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080427716.webp', '+30 Millones en menos de 1 mes')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080427716.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080427716.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400 text-purple-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@fer__adk · +30.000.000 Gs (Fase 3)</p>
@@ -1112,9 +1085,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 5: Mi Gente 3 - +4 millones en tiempo récord -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-emerald-500/40 hover:border-emerald-400 shadow-2xl shadow-emerald-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080429455.png', '+4 Millones en 7 días')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-emerald-500/40 hover:border-emerald-400 shadow-2xl shadow-emerald-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080429455.webp', '+4 Millones en 7 días')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080429455.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @roberth505" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080429455.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @roberth505" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@roberth505 · +4.000.000 Gs tiempo récord</p>
@@ -1123,9 +1096,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 6: Mi Gente 3 - +4.5 millones ya hechos -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-amber-500/40 hover:border-amber-400 shadow-2xl shadow-amber-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080448541.png', '+4.5 Millones facturados')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-amber-500/40 hover:border-amber-400 shadow-2xl shadow-amber-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080448541.webp', '+4.5 Millones facturados')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080448541.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @matias_zalema98" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080448541.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @matias_zalema98" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/30 border border-amber-400 text-amber-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@matias_zalema98 · +4.500.000 Gs hechos 🔥</p>
@@ -1134,9 +1107,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 7: Mi Gente 3 - +1.9 millones en 1 solo día -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-rose-500/40 hover:border-rose-400 shadow-2xl shadow-rose-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080450726.png', '+1.9 Millones en 1 solo día')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-rose-500/40 hover:border-rose-400 shadow-2xl shadow-rose-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080450726.webp', '+1.9 Millones en 1 solo día')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080450726.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk 1 día" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080450726.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk 1 día" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-400 text-rose-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@fer__adk · +1.900.000 Gs primer día</p>
@@ -1145,9 +1118,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 8: Mi Gente 3 - Victoria en 4 días -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/40 hover:border-pink-400 shadow-2xl shadow-pink-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080454676.png', 'Victoria en 4 días')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-pink-500/40 hover:border-pink-400 shadow-2xl shadow-pink-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080454676.webp', 'Victoria en 4 días')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080454676.png" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk 4 días" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080454676.webp" loading="lazy" decoding="async" alt="Mi Gente 3 - @fer__adk 4 días" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-500/30 border border-pink-400 text-pink-300 text-[10px] font-black uppercase">MI GENTE 3</span>
                     <p class="text-xs font-bold text-white mt-1">@fer__adk · Victoria en 4 días 🏆</p>
@@ -1156,9 +1129,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 9: Mi Gente x2 - 30 millones en primeros 2 meses -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-indigo-500/40 hover:border-indigo-400 shadow-2xl shadow-indigo-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080456238.png', '30 Millones en primeros 2 meses')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-indigo-500/40 hover:border-indigo-400 shadow-2xl shadow-indigo-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080456238.webp', '30 Millones en primeros 2 meses')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080456238.png" loading="lazy" decoding="async" alt="Mi Gente x2 - @nadiagonzalez139" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080456238.webp" loading="lazy" decoding="async" alt="Mi Gente x2 - @nadiagonzalez139" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400 text-indigo-300 text-[10px] font-black uppercase">MI GENTE X2</span>
                     <p class="text-xs font-bold text-white mt-1">@nadiagonzalez139 · 30 Millones en 2 meses</p>
@@ -1167,9 +1140,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 10: Mi Gente x2 - +24 millones rompiendo desde día 1 -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-purple-500/40 hover:border-purple-400 shadow-2xl shadow-purple-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080458274.png', '+24 Millones desde el día 1')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-purple-500/40 hover:border-purple-400 shadow-2xl shadow-purple-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080458274.webp', '+24 Millones desde el día 1')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080458274.png" loading="lazy" decoding="async" alt="Mi Gente x2 - +24 Millones" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080458274.webp" loading="lazy" decoding="async" alt="Mi Gente x2 - +24 Millones" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400 text-purple-300 text-[10px] font-black uppercase">MI GENTE X2</span>
                     <p class="text-xs font-bold text-white mt-1">@nadiagonzalez139 · +24.000.000 Gs</p>
@@ -1178,9 +1151,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 11: Mi Gente x2 - Pedido de 70 unidades / 90mil por producto -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-emerald-500/40 hover:border-emerald-400 shadow-2xl shadow-emerald-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080477321.png', 'Pedido récord de 70 unidades')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-emerald-500/40 hover:border-emerald-400 shadow-2xl shadow-emerald-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080477321.webp', 'Pedido récord de 70 unidades')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080477321.png" loading="lazy" decoding="async" alt="Mi Gente x2 - 70 unidades" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080477321.webp" loading="lazy" decoding="async" alt="Mi Gente x2 - 70 unidades" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-300 text-[10px] font-black uppercase">MI GENTE X2</span>
                     <p class="text-xs font-bold text-white mt-1">Chat Alumno · Pedido de 70 unidades 🔥</p>
@@ -1189,9 +1162,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 12: Mi Gente x2 - +10 millones en menos de 1 mes -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-sky-500/40 hover:border-sky-400 shadow-2xl shadow-sky-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080479255.png', '+10 Millones en menos de 1 mes')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-sky-500/40 hover:border-sky-400 shadow-2xl shadow-sky-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080479255.webp', '+10 Millones en menos de 1 mes')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080479255.png" loading="lazy" decoding="async" alt="Mi Gente x2 - @gregori_antu" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080479255.webp" loading="lazy" decoding="async" alt="Mi Gente x2 - @gregori_antu" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-sky-300 text-[10px] font-black uppercase">MI GENTE X2</span>
                     <p class="text-xs font-bold text-white mt-1">@gregori_antu · +10.387.000 Gs (17 días)</p>
@@ -1200,9 +1173,9 @@
               </div>
 
               <!-- STORY SCREENSHOT 13: Mi Gente x2 - +1 millón en un solo día -->
-              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-amber-500/40 hover:border-amber-400 shadow-2xl shadow-amber-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080481543.png', '+1 Millón en un solo día')">
+              <div class="w-[260px] sm:w-[290px] md:w-[310px] shrink-0 rounded-3xl p-2 bg-[#080d1a] border-2 border-amber-500/40 hover:border-amber-400 shadow-2xl shadow-amber-500/10 transition-all duration-300 group relative hover:scale-[1.02] cursor-pointer" onclick="zoomStoryImage('img/media__1785080481543.webp', '+1 Millón en un solo día')">
                 <div class="relative w-full h-[460px] sm:h-[500px] rounded-2xl overflow-hidden bg-slate-950">
-                  <img src="img/media__1785080481543.png" loading="lazy" decoding="async" alt="Mi Gente x2 - +1 millon en 1 dia" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
+                  <img src="img/media__1785080481543.webp" loading="lazy" decoding="async" alt="Mi Gente x2 - +1 millon en 1 dia" class="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-500" />
                   <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/30 border border-amber-400 text-amber-300 text-[10px] font-black uppercase">MI GENTE X2</span>
                     <p class="text-xs font-bold text-white mt-1">@nadiagonzalez139 · +1 Millón en 1 día 🤯</p>
@@ -1301,7 +1274,7 @@
             <div class="lg:col-span-7">
               <a id="displayYoutubeThumbLink" href="https://youtu.be/QGSU5sGkmc0?si=-V-v-QFjHICqyuJF" target="_blank" rel="noopener noreferrer" class="block relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-white/10 shadow-2xl group/thumb cursor-pointer" title="Ver video en YouTube">
                 <!-- Thumbnail Image with Fallback -->
-                <img id="displayYoutubeThumbnail" src="https://img.youtube.com/vi/QGSU5sGkmc0/maxresdefault.jpg" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/QGSU5sGkmc0/hqdefault.jpg';" alt="Miniatura del Video de YouTube - Steve Drop Experience" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-700 ease-out" />
+                <img id="displayYoutubeThumbnail" loading="lazy" decoding="async" src="https://img.youtube.com/vi/QGSU5sGkmc0/maxresdefault.jpg" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/QGSU5sGkmc0/hqdefault.jpg';" alt="Miniatura del Video de YouTube - Steve Drop Experience" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-700 ease-out" />
 
                 <!-- Dark vignette gradient overlay -->
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20 group-hover/thumb:via-black/10 transition-all duration-300"></div>
@@ -1740,6 +1713,8 @@
     </div>
   </div>
 
+  <script src="/assets/icons.js?v=806cb60d56"></script>
+
   <!-- INTERACTIVE SCRIPTS & DYNAMIC DB SYNC -->
   <script>
     var currentPlan = "";
@@ -2136,7 +2111,8 @@
       return match ? match[1] : null;
     }
 
-    window.addEventListener('load', () => {
+    // Sin esperar a las imágenes: los textos quedan invisibles hasta initRevealOnScroll
+    document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       loadPublicDataFromDB();
       initRevealOnScroll();

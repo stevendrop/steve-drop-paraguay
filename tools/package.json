@@ -1,0 +1,11 @@
+{
+  "name": "steve-drop-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build-web.js" },
+  "dependencies": {
+    "esbuild": "0.25.0",
+    "lucide": "1.95.0",
+    "tailwindcss": "3.4.17"
+  }
+}

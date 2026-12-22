@@ -104,13 +104,24 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'No encontrado' }));
 app.use((req, res, next) => {
   let p;
   try { p = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, '/')); } catch { return res.status(400).end(); }
-  if (/^\/+(server|node_modules|src|package(-lock)?\.json|db\.js)(\/|$)/i.test(p) || /\/\.(?!well-known)/.test(p) || /\.jsx$/i.test(p)) return res.status(404).end();
+  if (/^\/+(server|node_modules|src|tools|package(-lock)?\.json|db\.js)(\/|$)/i.test(p) || /\/\.(?!well-known)/.test(p) || /\.jsx$/i.test(p)) return res.status(404).end();
   next();
 });
 
 const noFrame = (req, res, next) => { res.set('X-Frame-Options', 'DENY'); next(); };
 app.use(['/admin', '/admin.html'], noFrame);
-app.use(express.static(ROOT));
+// Los archivos con ?v= cambian de dirección al cambiar de contenido; las páginas siempre se revisan.
+const setCache = (res, file) => {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  if (rel.startsWith('assets/')) {
+    res.set('Cache-Control', res.req.query.v ? 'public, max-age=31536000, immutable' : 'no-cache');
+  } else if (rel.startsWith('img/')) {
+    res.set('Cache-Control', 'public, max-age=2592000');
+  } else if (/\.html$/.test(rel)) {
+    res.set('Cache-Control', 'no-cache');
+  }
+};
+app.use(express.static(ROOT, { setHeaders: setCache }));
 app.get('/admin', (req, res) => res.sendFile(path.join(ROOT, 'admin.html')));
 app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
 
