@@ -1,24 +1,38 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { readDB, writeDB } = require('./db');
+const { readDB, writeDB, whenReady } = require('./db');
+const auth = require('./auth');
+const sanitize = require('./sanitize');
+const rateLimit = require('./rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const ROOT = path.join(__dirname, '..');
+const MINUTE = 60 * 1000;
 
-app.use(cors());
-// Allow large JSON payloads (for base64 receipt images)
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+app.disable('x-powered-by');
 
-// Serve static frontend files
-app.use(express.static(path.join(__dirname, '..')));
+// Hasta que la base real esté cargada no se responde con datos de ejemplo.
+const needsDB = async (req, res, next) => {
+  if (await whenReady(10000)) return next();
+  res.status(503).json({ error: 'Base de datos no disponible. Intenta de nuevo en unos segundos.' });
+};
+const noStore = (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
+const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 
-// Public API - Get dynamic website content
-app.get('/api/public-content', (req, res) => {
+// ─── API pública ──────────────────────────────────────────────────────────────
+app.get('/api/public-content', cors(), needsDB, (req, res) => {
   const db = readDB();
+  const s = db.settings || {};
   res.json({
-    settings: db.settings,
+    // Solo los datos que la web necesita mostrar
+    settings: {
+      contactPhone: s.contactPhone,
+      bankName: s.bankName,
+      accountHolder: s.accountHolder,
+      whatsappSupportPhone: s.whatsappSupportPhone
+    },
     hero: db.hero,
     plans: (db.plans || []).filter(p => p.active !== false),
     faqs: db.faqs || [],
@@ -28,63 +42,83 @@ app.get('/api/public-content', (req, res) => {
   });
 });
 
-// Public API - Submit new user order/application
-app.post('/api/solicitudes', (req, res) => {
-  try {
-    const solicitud = req.body;
-    if (!solicitud || !solicitud.firstName) {
-      return res.status(400).json({ error: 'Datos de solicitud requeridos' });
-    }
-    const db = readDB();
-    if (!db.solicitudes) db.solicitudes = [];
-    db.solicitudes.unshift(solicitud);
-    writeDB(db);
-    console.log("✓ Solicitud recibida y guardada:", solicitud.firstName, solicitud.lastName);
-    res.json({ success: true, message: 'Solicitud registrada correctamente en el servidor' });
-  } catch (err) {
-    console.error("Error al guardar solicitud:", err);
-    res.status(500).json({ error: 'Error interno del servidor' });
-  }
-});
+app.options('/api/solicitudes', cors());
+app.post('/api/solicitudes', cors(), rateLimit(20, 60 * MINUTE), express.json({ limit: '15mb' }), needsDB, wrap(async (req, res) => {
+  if (!sanitize.isObject(req.body)) return res.status(400).json({ error: 'Datos de solicitud requeridos' });
+  const solicitud = sanitize.solicitud(req.body);
+  if (!solicitud.firstName) return res.status(400).json({ error: 'Datos de solicitud requeridos' });
 
-// Admin Auth API
-app.post('/api/auth/login', (req, res) => {
-  const { password } = req.body;
   const db = readDB();
+  await writeDB({ ...db, solicitudes: [solicitud, ...(db.solicitudes || [])] });
+  res.json({ success: true, message: 'Solicitud registrada correctamente en el servidor' });
+}));
 
-  if (password === 'stevedrop2026' || (db.settings && db.settings.adminPassword === password)) {
-    return res.json({ success: true, token: 'session_token_' + Date.now() });
+// ─── Sesión del administrador ─────────────────────────────────────────────────
+app.use(['/api/auth', '/api/admin'], noStore, needsDB);
+const passwordLimit = rateLimit(10, 15 * MINUTE);
+const smallJson = express.json({ limit: '10kb' });
+
+app.get('/api/auth/me', (req, res) => res.json({ authenticated: auth.hasSession(req) }));
+
+app.post('/api/auth/login', passwordLimit, smallJson, wrap(async (req, res) => {
+  if (!await auth.verifyPassword(req.body?.password)) {
+    return res.status(401).json({ error: 'Contraseña incorrecta' });
   }
+  auth.startSession(req, res);
+  res.json({ success: true });
+}));
 
-  return res.status(401).json({ success: false, message: 'Contraseña incorrecta' });
+app.post('/api/auth/logout', (req, res) => {
+  auth.endSession(req, res);
+  res.json({ success: true });
 });
 
-// Admin API - Get full database
-app.get('/api/admin/db', (req, res) => {
-  const db = readDB();
-  res.json(db);
-});
+app.post('/api/admin/password', auth.requireAdmin, passwordLimit, smallJson, wrap(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!await auth.verifyPassword(currentPassword)) {
+    return res.status(403).json({ error: 'La contraseña actual ingresada es incorrecta.' });
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < auth.MIN_PASSWORD || newPassword.length > 200) {
+    return res.status(400).json({ error: `La nueva contraseña debe tener al menos ${auth.MIN_PASSWORD} caracteres.` });
+  }
+  await auth.changePassword(newPassword);
+  auth.startSession(req, res);
+  res.json({ success: true });
+}));
 
-// Admin API - Save full database
-app.post('/api/admin/db', (req, res) => {
-  const newDb = req.body;
-  if (!newDb || typeof newDb !== 'object') {
+// ─── Datos del panel (solo con sesión) ────────────────────────────────────────
+app.get('/api/admin/db', auth.requireAdmin, (req, res) => res.json(sanitize.database(readDB())));
+
+app.post('/api/admin/db', auth.requireAdmin, express.json({ limit: '50mb' }), wrap(async (req, res) => {
+  if (!sanitize.isObject(req.body) || !sanitize.isObject(req.body.settings)) {
     return res.status(400).json({ error: 'Formato de base de datos inválido' });
   }
-  writeDB(newDb);
+  await writeDB(sanitize.database(req.body));
   res.json({ success: true, message: 'Base de datos guardada exitosamente' });
+}));
+
+app.use('/api', (req, res) => res.status(404).json({ error: 'No encontrado' }));
+
+// ─── Archivos de la web ───────────────────────────────────────────────────────
+// El código del servidor y las dependencias no se publican.
+app.use((req, res, next) => {
+  let p;
+  try { p = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, '/')); } catch { return res.status(400).end(); }
+  if (/^\/+(server|node_modules|src|package(-lock)?\.json|db\.js)(\/|$)/i.test(p) || /\/\.(?!well-known)/.test(p) || /\.jsx$/i.test(p)) return res.status(404).end();
+  next();
 });
 
-// Catch-all route to serve index.html or admin.html
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'admin.html'));
+const noFrame = (req, res, next) => { res.set('X-Frame-Options', 'DENY'); next(); };
+app.use(['/admin', '/admin.html'], noFrame);
+app.use(express.static(ROOT));
+app.get('/admin', (req, res) => res.sendFile(path.join(ROOT, 'admin.html')));
+app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || 500;
+  if (status >= 500) console.error('Error del servidor:', err.message);
+  res.status(status).json({ error: status === 413 ? 'El archivo es demasiado grande.' : 'No se pudo completar la operación.' });
 });
 
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor Steve Drop activo en http://localhost:${PORT}`);
-  console.log(`🔐 Panel de Administración: http://localhost:${PORT}/admin`);
-});
+app.listen(PORT, () => console.log(`🚀 Servidor Steve Drop activo en el puerto ${PORT}`));

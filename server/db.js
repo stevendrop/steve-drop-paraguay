@@ -1,8 +1,16 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = 'steve-drop';
 const COLLECTION_KEY = 'STEVE_DROP_DB_V1';
+const AUTH_KEY = 'STEVE_DROP_AUTH_V1';
+
+// Hash (scrypt) de la clave aleatoria inicial del panel. Solo vale hasta que se cambie desde el panel.
+const INITIAL_AUTH = {
+  salt: '0fee027b4f7ea638a2750501fded8658',
+  hash: '49edf0df26865f43949596612eb1b60d09ac830fd6ea79d94862410dd404a6a7532c4f92364a7e8080160b49cd6c0f48743a4fea249f1b1c0505ebfc9a912c40'
+};
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 const kvSchema = new mongoose.Schema({
@@ -17,9 +25,6 @@ let inMemoryCache = null;
 
 // ─── Base de datos inicial ────────────────────────────────────────────────────
 const INITIAL_DB = {
-  admin: {
-    passwordHash: "8c3df138bf64117b6a18d1eb081dc97f26f2a6cb8a49c952086e30b6c230623d" // stevedrop2026
-  },
   settings: {
     contactPhone: "0974804611",
     bankName: "Banco Familiar",
@@ -110,87 +115,111 @@ const INITIAL_DB = {
 };
 
 // ─── Conexión a MongoDB ───────────────────────────────────────────────────────
-let mongoConnected = false;
+let authCache = null; // { salt, hash, secret }
+let ready = false;
+let markReady;
+const readyPromise = new Promise(resolve => { markReady = resolve; });
+
+function setReady() {
+  ready = true;
+  markReady(true);
+}
+
+// Espera a que la base esté cargada; devuelve false si no lo está a tiempo.
+function whenReady(timeoutMs) {
+  if (ready) return Promise.resolve(true);
+  return Promise.race([
+    readyPromise,
+    new Promise(resolve => setTimeout(() => resolve(false), timeoutMs))
+  ]);
+}
+
+function newAuth() {
+  return { ...INITIAL_AUTH, secret: crypto.randomBytes(32).toString('hex') };
+}
+
+function saveDoc(key, value) {
+  return KVStore.findOneAndUpdate({ key }, { key, value }, { upsert: true, new: true });
+}
 
 async function connectMongo() {
-  if (mongoConnected) return;
   if (!MONGODB_URI) {
-    console.error('❌ MONGODB_URI no está definida. Agrega la variable de entorno en Render.');
-    return;
+    console.warn('⚠️ MONGODB_URI no está definida: modo de prueba, los datos solo viven en memoria.');
+    inMemoryCache = structuredClone(INITIAL_DB);
+    authCache = newAuth();
+    return setReady();
   }
   try {
-    await mongoose.connect(MONGODB_URI, { dbName: DB_NAME });
-    mongoConnected = true;
-    console.log('✅ Conectado a MongoDB Atlas correctamente');
+    if (mongoose.connection.readyState !== 1) await mongoose.connect(MONGODB_URI, { dbName: DB_NAME });
     await initFromMongo();
+    console.log('✅ Conectado a MongoDB Atlas correctamente');
+    setReady();
   } catch (err) {
-    console.error('❌ Error al conectar con MongoDB:', err.message);
+    console.error('❌ Error al conectar con MongoDB, se reintenta en 10 s:', err.message);
+    setTimeout(connectMongo, 10000);
   }
 }
 
 // ─── Carga inicial desde MongoDB ─────────────────────────────────────────────
 async function initFromMongo() {
-  try {
-    const doc = await KVStore.findOne({ key: COLLECTION_KEY }).lean();
-    if (doc && doc.value) {
-      // Protección anti-borrado: si MongoDB tiene miembros, úsalos
-      inMemoryCache = doc.value;
-      console.log(`✅ DB restaurada desde MongoDB. Miembros: ${(doc.value.members || []).length}, Solicitudes: ${(doc.value.solicitudes || []).length}`);
-    } else {
-      // Primera vez: guardar el INITIAL_DB en MongoDB
-      console.log('ℹ️ Primera vez: inicializando DB en MongoDB Atlas...');
-      await KVStore.findOneAndUpdate(
-        { key: COLLECTION_KEY },
-        { key: COLLECTION_KEY, value: INITIAL_DB },
-        { upsert: true, new: true }
-      );
-      inMemoryCache = INITIAL_DB;
-      console.log('✅ DB inicial guardada en MongoDB Atlas');
+  const [doc, authDoc] = await Promise.all([
+    KVStore.findOne({ key: COLLECTION_KEY }).lean(),
+    KVStore.findOne({ key: AUTH_KEY }).lean()
+  ]);
+
+  if (!authDoc?.value) {
+    const auth = newAuth();
+    await saveDoc(AUTH_KEY, auth);
+    authCache = auth;
+  } else {
+    authCache = authDoc.value;
+  }
+
+  if (doc?.value) {
+    inMemoryCache = doc.value;
+    console.log(`✅ DB restaurada desde MongoDB. Miembros: ${(doc.value.members || []).length}, Solicitudes: ${(doc.value.solicitudes || []).length}`);
+    // La clave antigua se guardaba en texto plano: se elimina.
+    if (doc.value.settings && 'adminPassword' in doc.value.settings) {
+      delete doc.value.settings.adminPassword;
+      await saveDoc(COLLECTION_KEY, doc.value);
     }
-  } catch (err) {
-    console.error('❌ Error al inicializar desde MongoDB:', err.message);
+  } else {
+    console.log('ℹ️ Primera vez: inicializando DB en MongoDB Atlas...');
+    await saveDoc(COLLECTION_KEY, INITIAL_DB);
+    inMemoryCache = structuredClone(INITIAL_DB);
   }
 }
 
 // Conectar al iniciar el módulo
 connectMongo();
 
-// ─── readDB ───────────────────────────────────────────────────────────────────
+// ─── Lectura y escritura ──────────────────────────────────────────────────────
 function readDB() {
-  // Siempre retorna el cache en memoria (restaurado desde MongoDB al arrancar)
-  if (inMemoryCache) return inMemoryCache;
-  // Fallback si MongoDB aún no conectó
-  return INITIAL_DB;
+  return inMemoryCache;
 }
 
-// ─── writeDB ──────────────────────────────────────────────────────────────────
+// Lanza un error si MongoDB no guarda, para que el panel no diga "guardado" sin estarlo.
 async function writeDB(data) {
   // Protección anti-borrado: nunca sobreescribir con 0 miembros si ya había datos
   const currentMembers = (inMemoryCache?.members || []).length;
   const newMembers = (data?.members || []).length;
   if (currentMembers > 0 && newMembers === 0) {
-    console.warn(`⚠️ writeDB bloqueado: intento de sobreescribir ${currentMembers} miembros con lista vacía.`);
-    // Preservar los miembros actuales
+    console.warn(`⚠️ writeDB: se conservan ${currentMembers} miembros frente a una lista vacía.`);
     data.members = inMemoryCache.members;
     data.solicitudes = data.solicitudes?.length > 0 ? data.solicitudes : (inMemoryCache.solicitudes || []);
   }
 
   inMemoryCache = data;
-
-  if (mongoConnected) {
-    try {
-      await KVStore.findOneAndUpdate(
-        { key: COLLECTION_KEY },
-        { key: COLLECTION_KEY, value: data },
-        { upsert: true, new: true }
-      );
-      console.log(`✅ DB guardada en MongoDB. Miembros: ${(data.members || []).length}`);
-    } catch (err) {
-      console.error('❌ Error al guardar en MongoDB:', err.message);
-    }
-  } else {
-    console.warn('⚠️ MongoDB no conectado, datos solo en memoria.');
-  }
+  if (MONGODB_URI) await saveDoc(COLLECTION_KEY, data);
 }
 
-module.exports = { readDB, writeDB };
+function getAuth() {
+  return authCache;
+}
+
+async function saveAuth(auth) {
+  if (MONGODB_URI) await saveDoc(AUTH_KEY, auth);
+  authCache = auth;
+}
+
+module.exports = { readDB, writeDB, whenReady, getAuth, saveAuth };

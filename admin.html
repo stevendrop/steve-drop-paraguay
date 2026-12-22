@@ -864,7 +864,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block font-bold text-slate-300 uppercase mb-1">Nueva Contraseña *</label>
-                <input id="inputNewPass" type="password" required placeholder="Mínimo 4 caracteres" class="w-full px-4 py-3 rounded-xl glass-input text-sm" />
+                <input id="inputNewPass" type="password" required placeholder="Mínimo 10 caracteres" class="w-full px-4 py-3 rounded-xl glass-input text-sm" />
               </div>
               <div>
                 <label class="block font-bold text-slate-300 uppercase mb-1">Confirmar Nueva Contraseña *</label>
@@ -1298,7 +1298,6 @@
     // DEFAULT SEED DATABASE
     const defaultDatabase = {
       settings: {
-        adminPassword: "steve2026",
         contactPhone: "4.873.932",
         accountHolder: "Esteban Candia",
         bankName: "Banco Familiar"
@@ -1415,7 +1414,7 @@
         if (!parsed.settings.bankName) parsed.settings.bankName = "Banco Familiar";
         if (!parsed.settings.accountHolder) parsed.settings.accountHolder = "Esteban Candia";
         if (!parsed.settings.contactPhone) parsed.settings.contactPhone = "0974804611";
-        if (!parsed.settings.adminPassword) parsed.settings.adminPassword = "stevedrop2026";
+        delete parsed.settings.adminPassword; // resto de versiones antiguas
         if (!parsed.solicitudes) parsed.solicitudes = [];
         if (!parsed.members) parsed.members = [];
         if (!parsed.faqs || !Array.isArray(parsed.faqs)) parsed.faqs = [];
@@ -1468,14 +1467,33 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(db)
-      }).catch(err => console.error("Error al sincronizar con el servidor:", err));
+      }).then(res => {
+        if (res.status === 401) return sessionExpired();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      }).catch(err => {
+        console.error("Error al sincronizar con el servidor:", err);
+        alert("⚠️ El servidor no pudo guardar el último cambio. Revisa tu conexión y vuelve a guardar.");
+      });
+    }
+
+    // Sin sesión válida se vuelve al login; el servidor ya no entrega ni acepta datos.
+    function sessionExpired() {
+      if (!isAuthenticated) return;
+      isAuthenticated = false;
+      sessionStorage.removeItem('STEVE_ADMIN_AUTH');
+      showLogin();
+      showLoginError("Tu sesión terminó. Ingresa de nuevo; si acabas de guardar algo, comprueba que esté.");
     }
 
     function syncServerDB() {
-      if (window.location.protocol === 'file:') return;
+      if (window.location.protocol === 'file:' || !isAuthenticated) return Promise.resolve(false);
 
-      fetch('/api/admin/db')
-        .then(res => res.json())
+      return fetch('/api/admin/db')
+        .then(res => {
+          if (res.status === 401) { sessionExpired(); return null; }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
         .then(serverDb => {
           if (serverDb && typeof serverDb === 'object') {
             const currentDb = getDB();
@@ -1483,7 +1501,7 @@
             if (currentDb && Array.isArray(currentDb.members) && currentDb.members.length > 0) {
               if (!Array.isArray(serverDb.members) || serverDb.members.length === 0) {
                 console.warn("⚠️ Servidor devolvió 0 miembros mientras existen datos locales. Se preservan los datos locales.");
-                return;
+                return true;
               }
             }
 
@@ -1495,9 +1513,14 @@
             }
             if (typeof renderSolicitudes === 'function') renderSolicitudes();
             if (typeof renderMembers === 'function') renderMembers();
+            return true;
           }
+          return false;
         })
-        .catch(err => console.error("Error al cargar la base de datos del servidor:", err));
+        .catch(err => {
+          console.error("Error al cargar la base de datos del servidor:", err);
+          return false;
+        });
     }
 
     function initDraftState(resetHistory = true) {
@@ -1614,34 +1637,76 @@
       }
     });
 
-    // AUTH FUNCTIONS
-    function checkAuth() {
-      const auth = sessionStorage.getItem('STEVE_ADMIN_AUTH');
-      if (auth === 'true') {
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('adminDashboard').classList.remove('hidden');
-        document.getElementById('headerActions').classList.remove('hidden');
-        initDashboard();
-      } else {
-        document.getElementById('loginScreen').classList.remove('hidden');
-        document.getElementById('adminDashboard').classList.add('hidden');
-        document.getElementById('headerActions').classList.add('hidden');
-      }
+    // AUTH FUNCTIONS (la contraseña se comprueba en el servidor)
+    let isAuthenticated = false;
+
+    function showLogin() {
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('headerActions').classList.add('hidden');
     }
 
-    function handleLogin(e) {
+    function showLoginError(message) {
+      const el = document.getElementById('loginError');
+      el.innerText = message;
+      el.classList.remove('hidden');
+    }
+
+    function postJSON(url, body) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(async res => ({ ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) }));
+    }
+
+    // El panel solo se abre con los datos reales cargados, para no guardar datos de ejemplo encima.
+    async function openSession() {
+      isAuthenticated = true;
+      if (await syncServerDB()) {
+        sessionStorage.setItem('STEVE_ADMIN_AUTH', 'true');
+        return true;
+      }
+      isAuthenticated = false;
+      showLogin();
+      showLoginError("No se pudieron cargar los datos del servidor. Intenta de nuevo en unos segundos.");
+      return false;
+    }
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const me = res.ok ? await res.json() : {};
+        if (me.authenticated && await openSession()) {
+          document.getElementById('loginScreen').classList.add('hidden');
+          initDashboard();
+          return;
+        }
+      } catch (err) {
+        console.error("Error al comprobar la sesión:", err);
+      }
+      sessionStorage.removeItem('STEVE_ADMIN_AUTH');
+      showLogin();
+    }
+
+    async function handleLogin(e) {
       if (e) e.preventDefault();
       const inputEl = document.getElementById('loginPassword');
-      const pass = (inputEl ? inputEl.value : '').trim();
-      const db = getDB();
-      const currentAdminPass = db.settings.adminPassword || 'steve2026';
-
-      if (pass === currentAdminPass || pass.toLowerCase() === currentAdminPass.toLowerCase() || pass === 'steve2026') {
-        sessionStorage.setItem('STEVE_ADMIN_AUTH', 'true');
-        document.getElementById('loginError').classList.add('hidden');
-        triggerJarvisIntro();
-      } else {
-        document.getElementById('loginError').classList.remove('hidden');
+      const button = e && e.target.querySelector('button[type="submit"]');
+      document.getElementById('loginError').classList.add('hidden');
+      if (button) button.disabled = true;
+      try {
+        const result = await postJSON('/api/auth/login', { password: inputEl.value.trim() });
+        if (!result.ok) {
+          showLoginError(result.status === 401 ? "Contraseña incorrecta. Inténtalo de nuevo." : (result.data.error || "No se pudo iniciar sesión."));
+        } else if (await openSession()) {
+          inputEl.value = '';
+          triggerJarvisIntro();
+        }
+      } catch (err) {
+        showLoginError("No se pudo conectar con el servidor.");
+      } finally {
+        if (button) button.disabled = false;
       }
     }
 
@@ -1702,7 +1767,9 @@
 
     function logoutAdmin() {
       sessionStorage.removeItem('STEVE_ADMIN_AUTH');
-      window.location.reload();
+      postJSON('/api/auth/logout')
+        .catch(err => console.error("Error al cerrar sesión:", err))
+        .finally(() => window.location.reload());
     }
 
     // INITIALIZATION & TAB SWITCHING
@@ -3095,47 +3162,30 @@
     // ----------------------------------------------------
     // TAB 7: CHANGE ADMIN PASSWORD & SECURITY LOGIC
     // ----------------------------------------------------
-    function changeAdminPassword(e) {
+    async function changeAdminPassword(e) {
       e.preventDefault();
-      const currentInput = document.getElementById('inputCurrentPass').value.trim();
-      const newPass = document.getElementById('inputNewPass').value.trim();
-      const confirmPass = document.getElementById('inputConfirmPass').value.trim();
+      const fields = ['inputCurrentPass', 'inputNewPass', 'inputConfirmPass'].map(id => document.getElementById(id));
+      const [currentPassword, newPassword, confirmPassword] = fields.map(f => f.value.trim());
       const msg = document.getElementById('passMessage');
+      const show = (ok, text) => {
+        msg.className = "p-3 rounded-xl text-xs font-bold text-center border " + (ok
+          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+          : "bg-rose-500/10 border-rose-500/30 text-rose-400");
+        msg.innerText = text;
+      };
 
-      const db = getDB();
-      const activePass = db.settings.adminPassword || 'steve2026';
+      if (newPassword.length < 10) return show(false, "⚠️ La nueva contraseña debe tener al menos 10 caracteres.");
+      if (newPassword !== confirmPassword) return show(false, "❌ Las contraseñas nuevas no coinciden.");
 
-      if (currentInput !== activePass && currentInput.toLowerCase() !== activePass.toLowerCase()) {
-        msg.className = "p-3 rounded-xl text-xs font-bold text-center bg-rose-500/10 border border-rose-500/30 text-rose-400";
-        msg.innerText = "❌ La contraseña actual ingresada es incorrecta.";
-        msg.classList.remove('hidden');
-        return;
+      try {
+        const result = await postJSON('/api/admin/password', { currentPassword, newPassword });
+        if (result.status === 401) return sessionExpired();
+        if (!result.ok) return show(false, "❌ " + (result.data.error || "No se pudo cambiar la contraseña."));
+        fields.forEach(f => { f.value = ''; });
+        show(true, "✓ ¡Contraseña actualizada! Se cerraron las demás sesiones abiertas.");
+      } catch (err) {
+        show(false, "❌ No se pudo conectar con el servidor.");
       }
-
-      if (newPass.length < 4) {
-        msg.className = "p-3 rounded-xl text-xs font-bold text-center bg-amber-500/10 border border-amber-500/30 text-amber-300";
-        msg.innerText = "⚠️ La nueva contraseña debe tener al menos 4 caracteres.";
-        msg.classList.remove('hidden');
-        return;
-      }
-
-      if (newPass !== confirmPass) {
-        msg.className = "p-3 rounded-xl text-xs font-bold text-center bg-rose-500/10 border border-rose-500/30 text-rose-400";
-        msg.innerText = "❌ Las contraseñas nuevas no coinciden.";
-        msg.classList.remove('hidden');
-        return;
-      }
-
-      db.settings.adminPassword = newPass;
-      saveDB(db);
-
-      msg.className = "p-3 rounded-xl text-xs font-bold text-center bg-emerald-500/10 border border-emerald-500/30 text-emerald-400";
-      msg.innerText = "✓ ¡Contraseña de administrador actualizada con éxito! Usa tu nueva clave la próxima vez que inicies sesión.";
-      msg.classList.remove('hidden');
-
-      document.getElementById('inputCurrentPass').value = '';
-      document.getElementById('inputNewPass').value = '';
-      document.getElementById('inputConfirmPass').value = '';
     }
 
     // EXPORT / IMPORT BACKUP JSON
@@ -3153,7 +3203,6 @@
     // ON LOAD INIT
     window.addEventListener('load', () => {
       if (window.lucide) lucide.createIcons();
-      syncServerDB();
       // Auto-check for new orders from Paraguay every 8 seconds
       setInterval(syncServerDB, 8000);
       checkAuth();
