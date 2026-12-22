@@ -257,7 +257,7 @@
     }
   </style>
   <!-- Generado con tools/build-web.js. Va después de los estilos de arriba para mantener el orden -->
-  <link rel="stylesheet" href="/assets/site.css?v=3796feca2e">
+  <link rel="stylesheet" href="/assets/site.css?v=5785185b21">
 </head>
 <body class="bg-[#040711] text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
 
@@ -1600,7 +1600,7 @@
       <div id="screenTransfer" class="space-y-4">
         <div>
           <h3 class="font-heading text-xl font-bold text-white mb-0.5">Transferencia bancaria</h3>
-          <p class="text-slate-400 text-xs leading-relaxed">Realizá la transferencia, adjuntá la foto del comprobante y confirmá por WhatsApp.</p>
+          <p class="text-slate-400 text-xs leading-relaxed">Realizá la transferencia, completá tus datos y subí el comprobante. Sin comprobante no se puede enviar la solicitud.</p>
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-900/90 border border-blue-500/30 space-y-3">
@@ -1641,20 +1641,21 @@
           <!-- ADJUNTAR COMPROBANTE FILE UPLOAD FIELD -->
           <div class="space-y-1">
             <label class="block text-[11px] font-bold text-slate-300 uppercase">Adjuntá el comprobante de pago *</label>
-            <div class="relative flex items-center justify-center p-3 rounded-2xl bg-slate-900/90 border border-dashed border-sky-500/40 hover:border-sky-500 text-center cursor-pointer transition-colors group">
+            <div id="receiptBox" class="relative flex items-center justify-center p-3 rounded-2xl bg-slate-900/90 border border-dashed border-sky-500/40 hover:border-sky-500 text-center cursor-pointer transition-colors group">
               <input id="inputReceiptFile" type="file" accept="image/*,.pdf" onchange="handleFileSelected(this)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
               <div class="flex items-center gap-2 text-xs text-sky-400 group-hover:text-sky-300">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                <span id="fileNameDisplay" class="font-semibold">Subir foto o PDF del comprobante</span>
+                <span id="fileNameDisplay" class="font-semibold break-all">Subir foto o PDF del comprobante</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- CONFIRMAR POR WHATSAPP CTA BUTTON -->
-        <button onclick="submitTransferToWhatsapp()" class="w-full py-3.5 rounded-2xl bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all mt-2">
-          <i data-lucide="message-circle" class="w-4 h-4 fill-slate-950"></i>
-          <span>Confirmar por WhatsApp</span>
+        <p id="checkoutError" role="alert" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs font-semibold"></p>
+
+        <!-- Se activa recién cuando hay un comprobante válido -->
+        <button id="btnSendReceipt" onclick="submitTransfer()" class="w-full py-3.5 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-xs flex items-center justify-center gap-2 transition-all mt-2">
+          <span id="btnSendReceiptText">Subí tu comprobante para continuar</span>
         </button>
 
         <!-- AVISO ANTI COMPROBANTES FALSOS & SOLICITUDES REPETIDAS AL PIE DE PÁGINA -->
@@ -1704,6 +1705,11 @@
             </span>
           </div>
         </div>
+
+        <a id="successWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all">
+          <i data-lucide="message-circle" class="w-4 h-4 fill-slate-950"></i>
+          <span>Avisar por WhatsApp</span>
+        </a>
 
         <button onclick="closeCheckout()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
           <span>✓ Entendido, Volver a la Web</span>
@@ -2237,79 +2243,157 @@
       alert("✓ Alias de cuenta copiado: " + text);
     }
 
-    function handleFileSelected(input) {
-      var display = document.getElementById('fileNameDisplay');
-      if (input.files && input.files[0]) {
-        display.innerText = "✓ " + input.files[0].name;
-      } else {
-        display.innerText = "Subir foto o PDF del comprobante";
+    // El comprobante es obligatorio: sin él no se registra la solicitud ni se abre WhatsApp.
+    var receiptData = null;
+    var receiptId = null;
+    var receiptTurn = 0;
+    var isSendingReceipt = false;
+    var MAX_PDF_BYTES = 2 * 1024 * 1024;
+
+    function showCheckoutError(message) {
+      var box = document.getElementById('checkoutError');
+      box.innerText = message || '';
+      box.classList.toggle('hidden', !message);
+      if (message) box.scrollIntoView({ block: 'nearest' });
+    }
+
+    function updateSendButton() {
+      var btn = document.getElementById('btnSendReceipt');
+      var ready = !!receiptData && !isSendingReceipt;
+      btn.disabled = isSendingReceipt;
+      btn.className = 'w-full py-3.5 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-2 transition-all mt-2 ' +
+        (ready ? 'bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 shadow-lg shadow-emerald-500/20' : 'bg-slate-700 text-slate-300');
+      document.getElementById('btnSendReceiptText').innerText = isSendingReceipt ? 'Enviando comprobante...'
+        : (receiptData ? 'Enviar comprobante y confirmar' : 'Subí tu comprobante para continuar');
+    }
+
+    function readAsDataUrl(blob) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() { resolve(reader.result); };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // Las fotos se achican antes de enviarlas para que suban rápido con datos móviles
+    function imageToJpeg(file) {
+      return new Promise(function(resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function() {
+          var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+          // Las capturas largas conservan un ancho legible
+          scale = Math.min(1, Math.max(scale, 700 / img.naturalWidth), 5000 / img.naturalHeight);
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          var data = canvas.toDataURL('image/jpeg', 0.82);
+          data.indexOf('data:image/jpeg') === 0 ? resolve(data) : reject(new Error('canvas'));
+        };
+        img.onerror = function() { URL.revokeObjectURL(url); reject(new Error('imagen')); };
+        img.src = url;
+      });
+    }
+
+    async function prepareReceipt(file) {
+      var head = new TextDecoder('latin1').decode(await file.slice(0, 5).arrayBuffer());
+      if (head === '%PDF-') {
+        if (file.size > MAX_PDF_BYTES) throw new Error('El PDF es muy pesado (máximo 2 MB). Subí una captura de pantalla del comprobante.');
+        return readAsDataUrl(new Blob([file], { type: 'application/pdf' }));
+      }
+      try {
+        return await imageToJpeg(file);
+      } catch (e) {
+        throw new Error('No pudimos abrir ese archivo. Subí una foto, una captura de pantalla o el PDF del comprobante.');
       }
     }
 
-    function submitTransferToWhatsapp() {
+    async function handleFileSelected(input) {
+      var display = document.getElementById('fileNameDisplay');
+      var file = input.files && input.files[0];
+      var turn = ++receiptTurn;
+      receiptData = null;
+      showCheckoutError('');
+      display.innerText = file ? 'Preparando comprobante...' : 'Subir foto o PDF del comprobante';
+      updateSendButton();
+      if (!file) return;
+      try {
+        var data = await prepareReceipt(file);
+        if (turn !== receiptTurn) return;
+        receiptData = data;
+        receiptId = 'sol_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        display.innerText = '✓ ' + file.name;
+      } catch (e) {
+        if (turn !== receiptTurn) return;
+        input.value = '';
+        display.innerText = 'Subir foto o PDF del comprobante';
+        showCheckoutError(e.message);
+      }
+      updateSendButton();
+    }
+
+    async function submitTransfer() {
+      if (isSendingReceipt) return;
       var fname = document.getElementById('inputFirstName').value.trim();
       var lname = document.getElementById('inputLastName').value.trim();
       var phone = document.getElementById('inputPhone').value.trim();
       var gmail = document.getElementById('inputGmail').value.trim();
-      var fileInput = document.getElementById('inputReceiptFile');
 
+      if (!receiptData) {
+        showCheckoutError('Primero hacé la transferencia y subí el comprobante de pago. Sin el comprobante no podés continuar.');
+        return;
+      }
       if (!fname || !lname || !phone || !gmail) {
-        alert("Por favor completa tu Nombre, Apellido, WhatsApp y Correo Gmail antes de continuar.");
+        showCheckoutError('Completá tu nombre, apellido, WhatsApp y correo Gmail antes de continuar.');
         return;
       }
 
-      var file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
-      if (file) {
-        var reader = new FileReader();
-        reader.onload = function(e) {
-          saveAndRedirect(fname, lname, phone, gmail, e.target.result);
-        };
-        reader.onerror = function() {
-          saveAndRedirect(fname, lname, phone, gmail, null);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        saveAndRedirect(fname, lname, phone, gmail, null);
+      showCheckoutError('');
+      isSendingReceipt = true;
+      document.getElementById('inputReceiptFile').disabled = true;
+      updateSendButton();
+      try {
+        var res = await fetch('/api/solicitudes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: receiptId,
+            firstName: fname,
+            lastName: lname,
+            phone: phone,
+            gmail: gmail,
+            planName: currentPlan || 'Impulso',
+            price: currentPrice || '527.000 Gs',
+            receiptImage: receiptData,
+            createdAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) {
+          var body = await res.json().catch(function() { return {}; });
+          throw new Error(res.status < 500 && body.error ? body.error : '');
+        }
+        showSuccessScreen(fname, lname, phone, gmail);
+        // El siguiente envío necesita su propio comprobante
+        receiptData = null;
+        document.getElementById('inputReceiptFile').value = '';
+        document.getElementById('fileNameDisplay').innerText = 'Subir foto o PDF del comprobante';
+      } catch (e) {
+        var known = e instanceof TypeError ? '' : e.message;
+        showCheckoutError(known || 'No se pudo enviar el comprobante. Revisá tu conexión y tocá el botón de nuevo; tus datos siguen acá.');
+      } finally {
+        isSendingReceipt = false;
+        document.getElementById('inputReceiptFile').disabled = false;
+        updateSendButton();
       }
     }
 
-    function saveAndRedirect(fname, lname, phone, gmail, receiptDataUrl) {
-      // SAVE PURCHASE REQUEST WITH RECEIPT IMAGE & PHONE TO LOCALSTORAGE FOR ADMIN PANEL
-      try {
-        var stored = localStorage.getItem('STEVE_DROP_DB_V1');
-        var db = stored ? JSON.parse(stored) : {};
-        if (!db.solicitudes || !Array.isArray(db.solicitudes)) {
-          db.solicitudes = [];
-        }
-
-        var newSolicitud = {
-          id: "sol_" + Date.now(),
-          firstName: fname,
-          lastName: lname,
-          phone: phone,
-          gmail: gmail,
-          planName: currentPlan || "Impulso",
-          price: currentPrice || "527.000 Gs",
-          receiptImage: receiptDataUrl, // BASE64 IMAGE DATA
-          createdAt: new Date().toISOString(),
-          status: "pending"
-        };
-
-        db.solicitudes.unshift(newSolicitud);
-        localStorage.setItem('STEVE_DROP_DB_V1', JSON.stringify(db));
-        window.dispatchEvent(new Event('storage'));
-
-        // Send purchase request to cloud central server
-        fetch('/api/solicitudes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newSolicitud)
-        }).catch(err => console.error("Error enviando solicitud al servidor:", err));
-      } catch (e) {
-        console.error("Error al registrar solicitud:", e);
-      }
-
+    function showSuccessScreen(fname, lname, phone, gmail) {
       var fireEmoji = "%F0%9F%94%A5"; // 🔥
       var zapEmoji  = "%E2%9A%A1";     // ⚡
       var pinEmoji  = "%F0%9F%93%8C"; // 📌
@@ -2318,10 +2402,7 @@
       var mobEmoji  = "%F0%9F%93%B1"; // 📱
       var mailEmoji = "%E2%9C%89";     // ✉️
       var docEmoji  = "%F0%9F%93%84"; // 📄
-      var camEmoji  = "%F0%9F%93%B7"; // 📷
       var rockEmoji = "%F0%9F%9A%80"; // 🚀
-
-      var receiptTag = receiptDataUrl ? "Adjuntado en el sistema {DOC}" : "Adjunto foto a continuación {CAM}";
 
       var textContent = "¡Hola Steve Drop! {FIRE} Acabo de realizar la transferencia para unirme a la formación. {ZAP}\n\n" +
                         "{PIN} *DATOS DE MI SOLICITUD DE INGRESO:*\n" +
@@ -2329,7 +2410,7 @@
                         "{STAR} *Plan Seleccionado:* " + currentPlan + " (" + currentPrice + " Gs)\n" +
                         "{MOB} *WhatsApp:* " + phone + "\n" +
                         "{MAIL} *Correo Gmail:* " + gmail + "\n" +
-                        "{DOC} *Comprobante:* " + receiptTag + "\n\n" +
+                        "{DOC} *Comprobante:* Adjuntado en el sistema {DOC}\n\n" +
                         "Quedo a la espera de la validación para recibir mi acceso a la plataforma y herramientas de IA. ¡Muchas gracias! {ROCK}";
 
       var encoded = encodeURIComponent(textContent)
@@ -2341,7 +2422,6 @@
         .replace(/%7BMOB%7D/g, mobEmoji)
         .replace(/%7BMAIL%7D/g, mailEmoji)
         .replace(/%7BDOC%7D/g, docEmoji)
-        .replace(/%7BCAM%7D/g, camEmoji)
         .replace(/%7BROCK%7D/g, rockEmoji);
 
       var cleanPhone = "595974804611";
@@ -2359,6 +2439,8 @@
       } catch (e) {}
 
       var url = "https://api.whatsapp.com/send?phone=" + cleanPhone + "&text=" + encoded;
+      document.getElementById('successWhatsappLink').href = url;
+      // Algunos celulares bloquean esta apertura; el botón de la pantalla final siempre queda disponible
       window.open(url, '_blank');
 
       // PREPARE AND SHOW SUCCESS / IN REVIEW CONFIRMATION SCREEN INSIDE MODAL

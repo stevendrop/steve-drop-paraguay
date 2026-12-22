@@ -33,6 +33,14 @@ function solicitud(item) {
   };
 }
 
+// Comprueba el contenido real del archivo, no solo el tipo que declara.
+function hasReceipt(item) {
+  if (typeof item.receiptImage !== 'string' || !RECEIPT.test(item.receiptImage)) return false;
+  const start = item.receiptImage.indexOf(',') + 1;
+  const head = Buffer.from(item.receiptImage.slice(start, start + 24), 'base64').toString('latin1');
+  return /^(\xff\xd8\xff|\x89PNG|GIF8|BM|%PDF-|RIFF[\s\S]{4}WEBP|[\s\S]{4}ftyp)/.test(head);
+}
+
 function isObject(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -53,4 +61,4 @@ function database(db) {
   };
 }
 
-module.exports = { solicitud, database, isObject };
+module.exports = { solicitud, database, hasReceipt, isObject };

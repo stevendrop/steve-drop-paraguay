@@ -1840,10 +1840,12 @@
         if (sol.receiptImage) {
           receiptHTML = `
             <div onclick="viewReceiptImage('${sol.id}')" class="mt-3 p-2.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center gap-3 cursor-pointer hover:border-sky-500/60 transition-all group">
-              <img src="${sol.receiptImage}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 group-hover:scale-105 transition-transform" />
+              ${isPdfReceipt(sol)
+                ? `<div class="w-12 h-12 rounded-xl border border-slate-700 bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center">PDF</div>`
+                : `<img src="${sol.receiptImage}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 group-hover:scale-105 transition-transform" />`}
               <div class="text-xs flex-1">
                 <span class="font-bold text-sky-400 block group-hover:underline">📷 Comprobante Adjunto</span>
-                <span class="text-[10px] text-slate-400">Haz clic para ampliar la imagen</span>
+                <span class="text-[10px] text-slate-400">${isPdfReceipt(sol) ? 'Haz clic para abrir el PDF' : 'Haz clic para ampliar la imagen'}</span>
               </div>
               <i data-lucide="maximize-2" class="w-4 h-4 text-sky-400 shrink-0"></i>
             </div>
@@ -1892,9 +1894,21 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function isPdfReceipt(sol) {
+      return sol.receiptImage.startsWith('data:application/pdf');
+    }
+
+    function openPdfReceipt(dataUrl) {
+      const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), c => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
     function viewReceiptImage(solId) {
       const sol = (draftState.solicitudes || []).find(s => s.id === solId);
       if (!sol || !sol.receiptImage) return;
+      if (isPdfReceipt(sol)) return openPdfReceipt(sol.receiptImage);
 
       document.getElementById('receiptModalTitle').innerText = `Comprobante — ${sol.firstName} ${sol.lastName} (${sol.planName})`;
       document.getElementById('receiptModalImage').src = sol.receiptImage;

@@ -47,8 +47,11 @@ app.post('/api/solicitudes', cors(), rateLimit(20, 60 * MINUTE), express.json({ 
   if (!sanitize.isObject(req.body)) return res.status(400).json({ error: 'Datos de solicitud requeridos' });
   const solicitud = sanitize.solicitud(req.body);
   if (!solicitud.firstName) return res.status(400).json({ error: 'Datos de solicitud requeridos' });
+  if (!sanitize.hasReceipt(req.body)) return res.status(400).json({ error: 'Falta el comprobante de pago. Subí una foto, captura o PDF.' });
 
   const db = readDB();
+  // Un reintento por mala conexión no duplica la solicitud
+  if ((db.solicitudes || []).some(s => s.id === solicitud.id)) return res.json({ success: true });
   await writeDB({ ...db, solicitudes: [solicitud, ...(db.solicitudes || [])] });
   res.json({ success: true, message: 'Solicitud registrada correctamente en el servidor' });
 }));
