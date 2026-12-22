@@ -1648,7 +1648,7 @@
             </div>
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">BANCO</span>
-              <span id="modalDisplayBank" class="font-bold text-white">Banco Continental</span>
+              <span id="modalDisplayBank" class="font-bold text-white">Banco Familiar</span>
             </div>
           </div>
         </div>
@@ -1873,8 +1873,8 @@
         if (db.settings) {
           // Force migration if old transfer settings exist in user's browser
           let settingsUpdated = false;
-          if (!db.settings.bankName || db.settings.bankName === 'Banco Familiar') {
-            db.settings.bankName = 'Banco Continental';
+          if (!db.settings.bankName) {
+            db.settings.bankName = 'Banco Familiar';
             settingsUpdated = true;
           }
           if (!db.settings.accountHolder || db.settings.accountHolder === 'Aún no definido' || db.settings.accountHolder === 'Steve Candia') {
@@ -1891,7 +1891,7 @@
 
           const aliasCI = db.settings.contactPhone || "4.873.932";
           const holder = db.settings.accountHolder || "Esteban Candia";
-          const bank = db.settings.bankName || "Banco Continental";
+          const bank = db.settings.bankName || "Banco Familiar";
 
           if (document.getElementById('modalDisplayAlias')) document.getElementById('modalDisplayAlias').innerText = aliasCI;
           if (document.getElementById('modalDisplayHolder')) document.getElementById('modalDisplayHolder').innerText = holder;

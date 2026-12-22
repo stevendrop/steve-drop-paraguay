@@ -507,7 +507,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nombre del Banco *</label>
-                  <input id="settingBank" oninput="updateTransferSettingsDraft()" type="text" placeholder="Banco Continental" class="w-full px-4 py-2.5 rounded-xl glass-input text-xs" />
+                  <input id="settingBank" oninput="updateTransferSettingsDraft()" type="text" placeholder="Banco Familiar" class="w-full px-4 py-2.5 rounded-xl glass-input text-xs" />
                 </div>
               </div>
             </div>
@@ -1301,7 +1301,7 @@
         adminPassword: "steve2026",
         contactPhone: "4.873.932",
         accountHolder: "Esteban Candia",
-        bankName: "Banco Continental"
+        bankName: "Banco Familiar"
       },
       hero: {
         badge: "Formación premium · Paraguay",
@@ -2754,7 +2754,7 @@
       if (!draftState || !draftState.settings) return;
       document.getElementById('settingPhone').value = draftState.settings.contactPhone || '4.873.932';
       document.getElementById('settingHolder').value = draftState.settings.accountHolder || 'Esteban Candia';
-      document.getElementById('settingBank').value = draftState.settings.bankName || 'Banco Continental';
+      document.getElementById('settingBank').value = draftState.settings.bankName || 'Banco Familiar';
       document.getElementById('settingPagoparUrl').value = draftState.settings.pagoparUrl || 'https://www.pagopar.com/';
       document.getElementById('settingWhatsappSupportPhone').value = draftState.settings.whatsappSupportPhone || '0974804611';
 
