@@ -5,7 +5,7 @@ const VERSION = 2;
 const HERO_SUBTITLE = [
   'Aprende el mismo sistema que me permitió vivir completamente del Dropshipping desde diciembre de 2025 y que ya ayudó a más de 200 alumnos a construir negocios reales.',
   'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.',
-  'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 500 alumnos en menos de 12 meses.'
+  'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 500 emprendedores en menos de 12 meses.'
 ];
 
 const HERO_BADGE = ['Formación premium · Paraguay', 'Formación online con Dropi'];
@@ -65,7 +65,10 @@ const NEW_FAQS = [
 function updateContent(db, from = 0) {
   const next = structuredClone(db);
   if (from < 1) version1(next);
-  if (from < 2 && next.hero?.subtitle === HERO_SUBTITLE[1]) next.hero.subtitle = HERO_SUBTITLE[2];
+  if (from < 2 && next.hero) {
+    if (next.hero.subtitle === HERO_SUBTITLE[1]) next.hero.subtitle = HERO_SUBTITLE[2];
+    if (next.hero.liveSubtitle) next.hero.liveSubtitle = next.hero.liveSubtitle.replace('Solo para alumnos', 'Solo para emprendedores');
+  }
   return next;
 }
 
