@@ -31,7 +31,7 @@ const ACCESS_ANSWER = [
 
 const ACTIVATION_ANSWER = [
   'En el momento: apenas confirmamos tu comprobante de pago, activamos tu acceso.',
-  'En el momento: apenas confirmamos tu comprobante de pago, te llega el acceso a tu correo electrónico. Usa un correo que revises y, si no lo ves, mira también en la carpeta de spam.'
+  'En el momento. Después de subir tu comprobante, nos envías tus datos por WhatsApp con un botón. Apenas confirmamos el pago, te llega el acceso a tu correo electrónico. Si no lo ves, mira también en la carpeta de spam.'
 ];
 
 const NEW_FAQS = [
