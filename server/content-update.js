@@ -1,10 +1,11 @@
-// Actualización de textos guardados en la base (diciembre de 2026). Se aplica una sola vez.
+// Actualizaciones de textos guardados en la base (diciembre de 2026). Cada versión se aplica una sola vez.
 // Solo cambia un texto si sigue igual al anterior: lo que se haya editado desde el panel se respeta.
-const VERSION = 1;
+const VERSION = 2;
 
 const HERO_SUBTITLE = [
   'Aprende el mismo sistema que me permitió vivir completamente del Dropshipping desde diciembre de 2025 y que ya ayudó a más de 200 alumnos a construir negocios reales.',
-  'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.'
+  'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.',
+  'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 500 alumnos en menos de 12 meses.'
 ];
 
 const HERO_BADGE = ['Formación premium · Paraguay', 'Formación online con Dropi'];
@@ -61,9 +62,14 @@ const NEW_FAQS = [
   }
 ];
 
-function updateContent(db) {
+function updateContent(db, from = 0) {
   const next = structuredClone(db);
+  if (from < 1) version1(next);
+  if (from < 2 && next.hero?.subtitle === HERO_SUBTITLE[1]) next.hero.subtitle = HERO_SUBTITLE[2];
+  return next;
+}
 
+function version1(next) {
   if (next.hero?.subtitle === HERO_SUBTITLE[0]) next.hero.subtitle = HERO_SUBTITLE[1];
 
   if (next.hero?.badge === HERO_BADGE[0]) next.hero.badge = HERO_BADGE[1];
@@ -81,8 +87,6 @@ function updateContent(db) {
   }
   const missing = NEW_FAQS.filter(n => !next.faqs.some(f => f.id === n.id));
   next.faqs = [...missing.map(f => ({ ...f })), ...next.faqs];
-
-  return next;
 }
 
 module.exports = { VERSION, updateContent };

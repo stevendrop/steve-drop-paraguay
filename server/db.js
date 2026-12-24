@@ -192,8 +192,9 @@ async function initFromMongo() {
   }
 
   const contentDoc = await KVStore.findOne({ key: CONTENT_KEY }).lean();
-  if (!(contentDoc?.value >= CONTENT_VERSION)) {
-    const updated = updateContent(inMemoryCache);
+  const contentVersion = contentDoc?.value || 0;
+  if (contentVersion < CONTENT_VERSION) {
+    const updated = updateContent(inMemoryCache, contentVersion);
     await saveDoc(COLLECTION_KEY, updated);
     await saveDoc(CONTENT_KEY, CONTENT_VERSION);
     inMemoryCache = updated;

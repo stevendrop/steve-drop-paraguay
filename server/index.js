@@ -5,6 +5,7 @@ const { readDB, writeDB, whenReady } = require('./db');
 const auth = require('./auth');
 const sanitize = require('./sanitize');
 const rateLimit = require('./rate-limit');
+const { latestVideos } = require('./youtube');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -38,7 +39,8 @@ app.get('/api/public-content', cors(), needsDB, (req, res) => {
     faqs: db.faqs || [],
     aiTools: db.aiTools || {},
     socials: db.socials || {},
-    youtubeVideo: db.youtubeVideo || null
+    youtubeVideo: db.youtubeVideo || null,
+    youtubeLatest: latestVideos()
   });
 });
 

@@ -257,7 +257,7 @@
     }
   </style>
   <!-- Generado con tools/build-web.js. Va después de los estilos de arriba para mantener el orden -->
-  <link rel="stylesheet" href="/assets/site.css?v=31420a7caf">
+  <link rel="stylesheet" href="/assets/site.css?v=b0fc918289">
 </head>
 <body class="bg-[#040711] text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
 
@@ -349,7 +349,7 @@
           </h1>
 
           <p id="displayHeroSubtitle" class="text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed mb-8 reveal-on-scroll reveal-delay-200">
-            Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.
+            Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 500 alumnos en menos de 12 meses.
           </p>
 
           <div class="flex flex-col sm:flex-row items-center gap-3.5 w-full justify-center mb-12 reveal-on-scroll reveal-delay-300">
@@ -368,7 +368,7 @@
               <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-2.5">
                 <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
               </div>
-              <span class="font-heading text-2xl md:text-3xl font-extrabold text-white mb-0.5">+200</span>
+              <span class="font-heading text-2xl md:text-3xl font-extrabold text-white mb-0.5">+500</span>
               <span class="text-xs text-slate-400 font-medium">Alumnos formados</span>
             </div>
 
@@ -509,7 +509,7 @@
                 </div>
                 <div class="flex items-start gap-2">
                   <i data-lucide="users" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
-                  <span><strong class="text-white">Comunidad Activa:</strong> +200 emprendedores paraguayos compartiendo estrategias, proveedores y resultados en tiempo real.</span>
+                  <span><strong class="text-white">Comunidad Activa:</strong> alumnos compartiendo estrategias, proveedores y resultados en tiempo real.</span>
                 </div>
               </div>
             </div>
@@ -1298,7 +1298,7 @@
             <div class="lg:col-span-7">
               <a id="displayYoutubeThumbLink" href="https://youtu.be/QGSU5sGkmc0?si=-V-v-QFjHICqyuJF" target="_blank" rel="noopener noreferrer" class="block relative aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-white/10 shadow-2xl group/thumb cursor-pointer" title="Ver video en YouTube">
                 <!-- Thumbnail Image with Fallback -->
-                <img id="displayYoutubeThumbnail" loading="lazy" decoding="async" src="https://img.youtube.com/vi/QGSU5sGkmc0/maxresdefault.jpg" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/QGSU5sGkmc0/hqdefault.jpg';" alt="Miniatura del Video de YouTube - Steve Drop Experience" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-700 ease-out" />
+                <img id="displayYoutubeThumbnail" loading="lazy" decoding="async" src="https://img.youtube.com/vi/QGSU5sGkmc0/maxresdefault.jpg" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/QGSU5sGkmc0/hqdefault.jpg';" alt="Miniatura del último video del canal" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-700 ease-out" />
 
                 <!-- Dark vignette gradient overlay -->
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20 group-hover/thumb:via-black/10 transition-all duration-300"></div>
@@ -1390,6 +1390,9 @@
             </div>
           </div>
         </div>
+
+        <!-- VIDEOS ANTERIORES (se completan solos desde el canal) -->
+        <div id="youtubeMoreVideos" class="hidden max-w-5xl mx-auto mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
 
       </div>
     </section>
@@ -2072,8 +2075,16 @@
         }
 
         // SYNC YOUTUBE LATEST VIDEO FROM DB
-        if (db.youtubeVideo) {
-          const yData = db.youtubeVideo;
+        const latestVideos = Array.isArray(db.youtubeLatest) ? db.youtubeLatest : [];
+        renderMoreVideos(latestVideos.slice(1));
+        if (db.youtubeVideo || latestVideos.length) {
+          // El último video del canal manda; el del panel queda de respaldo.
+          const yData = Object.assign({}, db.youtubeVideo);
+          if (latestVideos.length) {
+            yData.url = 'https://www.youtube.com/watch?v=' + latestVideos[0].id;
+            yData.title = latestVideos[0].title;
+            yData.desc = latestVideos[0].desc || 'Mira el video completo en el canal.';
+          }
           const vidId = getYoutubeVideoId(yData.url);
           const targetUrl = yData.url || (vidId ? `https://www.youtube.com/watch?v=${vidId}` : 'https://youtube.com/@stevecandia1272');
           
@@ -2131,6 +2142,29 @@
           })
           .catch(err => console.log("Public content fetch note:", err));
       }
+    }
+
+    function renderMoreVideos(videos) {
+      const box = document.getElementById('youtubeMoreVideos');
+      if (!box) return;
+      box.replaceChildren(...videos.map(video => {
+        const link = document.createElement('a');
+        link.href = 'https://www.youtube.com/watch?v=' + video.id;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'glass-card rounded-2xl overflow-hidden border border-white/10 hover:border-red-500/40 transition-all block';
+        const img = document.createElement('img');
+        img.src = 'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.className = 'w-full aspect-video object-cover';
+        const title = document.createElement('p');
+        title.className = 'p-4 text-white font-bold text-sm leading-snug';
+        title.textContent = video.title;
+        link.append(img, title);
+        return link;
+      }));
+      box.classList.toggle('hidden', videos.length === 0);
     }
 
     function getYoutubeVideoId(url) {
