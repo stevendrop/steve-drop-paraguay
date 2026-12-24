@@ -7,7 +7,7 @@ const HERO_SUBTITLE = [
   'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.'
 ];
 
-const HERO_BADGE = ['Formación premium · Paraguay', 'Formación online · Dropshipping con Dropi'];
+const HERO_BADGE = ['Formación premium · Paraguay', 'Formación online con Dropi'];
 
 const TAGLINES = {
   'Aprende el sistema': 'Lo haces tú, con mentoría grupal en vivo',
