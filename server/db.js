@@ -1,10 +1,12 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const { VERSION: CONTENT_VERSION, updateContent } = require('./content-update');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = 'steve-drop';
 const COLLECTION_KEY = 'STEVE_DROP_DB_V1';
 const AUTH_KEY = 'STEVE_DROP_AUTH_V1';
+const CONTENT_KEY = 'STEVE_DROP_CONTENT_VERSION';
 
 // Hash (scrypt) de la clave aleatoria inicial del panel. Solo vale hasta que se cambie desde el panel.
 const INITIAL_AUTH = {
@@ -145,7 +147,7 @@ function saveDoc(key, value) {
 async function connectMongo() {
   if (!MONGODB_URI) {
     console.warn('⚠️ MONGODB_URI no está definida: modo de prueba, los datos solo viven en memoria.');
-    inMemoryCache = structuredClone(INITIAL_DB);
+    inMemoryCache = updateContent(INITIAL_DB);
     authCache = newAuth();
     return setReady();
   }
@@ -187,6 +189,15 @@ async function initFromMongo() {
     console.log('ℹ️ Primera vez: inicializando DB en MongoDB Atlas...');
     await saveDoc(COLLECTION_KEY, INITIAL_DB);
     inMemoryCache = structuredClone(INITIAL_DB);
+  }
+
+  const contentDoc = await KVStore.findOne({ key: CONTENT_KEY }).lean();
+  if (!(contentDoc?.value >= CONTENT_VERSION)) {
+    const updated = updateContent(inMemoryCache);
+    await saveDoc(COLLECTION_KEY, updated);
+    await saveDoc(CONTENT_KEY, CONTENT_VERSION);
+    inMemoryCache = updated;
+    console.log('✅ Textos de la web actualizados');
   }
 }
 
