@@ -1,6 +1,6 @@
 // Actualizaciones de textos guardados en la base (diciembre de 2026). Cada versión se aplica una sola vez.
 // Solo cambia un texto si sigue igual al anterior: lo que se haya editado desde el panel se respeta.
-const VERSION = 2;
+const VERSION = 3;
 
 const HERO_SUBTITLE = [
   'Aprende el mismo sistema que me permitió vivir completamente del Dropshipping desde diciembre de 2025 y que ya ayudó a más de 200 alumnos a construir negocios reales.',
@@ -29,6 +29,11 @@ const ACCESS_ANSWER = [
   'Depende de tu nivel: 1 mes en Inicio, 3 meses en Pro y 6 meses en Elite. Después, en Inicio sigues con todos los beneficios por 45.500 Gs al mes, un monto simbólico para saber que sigues en el camino. En Pro y Elite, por ese mismo monto sigues con el curso y la comunidad; si también quieres mantener el acompañamiento, se paga el valor completo del nivel.'
 ];
 
+const ACTIVATION_ANSWER = [
+  'En el momento: apenas confirmamos tu comprobante de pago, activamos tu acceso.',
+  'En el momento: apenas confirmamos tu comprobante de pago, te llega el acceso a tu correo electrónico. Usa un correo que revises y, si no lo ves, mira también en la carpeta de spam.'
+];
+
 const NEW_FAQS = [
   {
     id: 'faq-desde-cero',
@@ -53,7 +58,7 @@ const NEW_FAQS = [
   {
     id: 'faq-activacion',
     question: '¿Cuándo recibo mi acceso?',
-    answer: 'En el momento: apenas confirmamos tu comprobante de pago, activamos tu acceso.'
+    answer: ACTIVATION_ANSWER[0]
   },
   {
     id: 'faq-reembolso',
@@ -68,6 +73,11 @@ function updateContent(db, from = 0) {
   if (from < 2 && next.hero) {
     if (next.hero.subtitle === HERO_SUBTITLE[1]) next.hero.subtitle = HERO_SUBTITLE[2];
     if (next.hero.liveSubtitle) next.hero.liveSubtitle = next.hero.liveSubtitle.replace('Solo para alumnos', 'Solo para emprendedores');
+  }
+  if (from < 3) {
+    for (const faq of next.faqs || []) {
+      if (faq.answer === ACTIVATION_ANSWER[0]) faq.answer = ACTIVATION_ANSWER[1];
+    }
   }
   return next;
 }
