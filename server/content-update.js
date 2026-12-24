@@ -7,6 +7,8 @@ const HERO_SUBTITLE = [
   'Para quienes empiezan de cero o ya lo intentaron y no tuvieron resultados. Te acompaño en vivo cada domingo y tienes una IA que te ayuda a escribir tus anuncios. Ya se formaron más de 200 alumnos.'
 ];
 
+const HERO_BADGE = ['Formación premium · Paraguay', 'Formación online · Dropshipping con Dropi'];
+
 const TAGLINES = {
   'Aprende el sistema': 'Lo haces tú, con mentoría grupal en vivo',
   'Acelera tus resultados': 'Lo hacemos juntos, con mentoría 1 a 1',
@@ -19,11 +21,11 @@ const FEATURES = {
   'Importacion desde china': 'Importación desde China'
 };
 
-const RENEWAL = 'Después del primer mes, sigues por 45.500 Gs al mes';
+const RENEWAL = 'Después del primer mes, sigues con todo por 45.500 Gs al mes';
 
 const ACCESS_ANSWER = [
   'El acceso al curso es de por vida. La comunidad, soporte y mentorías dependen del nivel que elijas.',
-  'Depende de tu nivel: 1 mes en Inicio, 3 meses en Pro y 6 meses en Elite. En Inicio, después del primer mes puedes seguir por 45.500 Gs al mes: es un monto simbólico para saber que sigues en el camino.'
+  'Depende de tu nivel: 1 mes en Inicio, 3 meses en Pro y 6 meses en Elite. Después, en Inicio sigues con todos los beneficios por 45.500 Gs al mes, un monto simbólico para saber que sigues en el camino. En Pro y Elite, por ese mismo monto sigues con el curso y la comunidad; si también quieres mantener el acompañamiento, se paga el valor completo del nivel.'
 ];
 
 const NEW_FAQS = [
@@ -33,9 +35,14 @@ const NEW_FAQS = [
     answer: 'Sí, la formación está pensada para esos dos casos. Si empiezas de cero, vas paso a paso. Si ya lo intentaste, en las mentorías revisamos qué hiciste y qué conviene cambiar.'
   },
   {
+    id: 'faq-otro-pais',
+    question: '¿Puedo entrar si vivo fuera de Paraguay?',
+    answer: 'Sí. El curso, la comunidad y las mentorías son en línea, así que puedes entrar desde cualquier país. Escríbenos por WhatsApp antes de pagar y te decimos cómo aplicarlo donde vives y cómo hacer el pago.'
+  },
+  {
     id: 'faq-publicidad',
     question: '¿Cuánto dinero necesito para empezar?',
-    answer: 'Aparte del valor de la formación, te recomiendo tener unos 200.000 Gs para publicidad. Con ese monto ya puedes probar tus primeros anuncios y buscar tus primeras ventas. No es una garantía: depende del producto, del anuncio y de cómo apliques el método.'
+    answer: 'Aparte del valor de la formación, te recomiendo tener unos 210.000 Gs para publicidad. Con ese monto ya puedes probar tus primeros anuncios y buscar tus primeras ventas. No es una garantía: depende del producto, del anuncio y de cómo apliques el método.'
   },
   {
     id: 'faq-no-vendo',
@@ -43,9 +50,14 @@ const NEW_FAQS = [
     answer: 'Al principio puede pasar: no todos los productos funcionan a la primera. Mientras tengas tu acceso activo, traes tu producto y tus anuncios a la mentoría del domingo, vemos qué está fallando y sales con el próximo paso claro. No prometemos ventas garantizadas, pero no vas a estar solo para corregir.'
   },
   {
+    id: 'faq-activacion',
+    question: '¿Cuándo recibo mi acceso?',
+    answer: 'En el momento: apenas confirmamos tu comprobante de pago, activamos tu acceso.'
+  },
+  {
     id: 'faq-reembolso',
     question: '¿Hay reembolsos?',
-    answer: 'No. Como el contenido y las herramientas son digitales, no hacemos reembolsos. Si tienes dudas, escríbenos por WhatsApp antes de inscribirte y te ayudamos a elegir tu nivel.'
+    answer: 'No. Debido al acceso digital inmediato al contenido, las herramientas y la comunidad, no se efectúan reembolsos. Los resultados dependen de cada persona: los logros que mostramos son casos individuales y no garantizamos resultados económicos específicos. Si tienes dudas, escríbenos por WhatsApp antes de inscribirte.'
   }
 ];
 
@@ -53,6 +65,8 @@ function updateContent(db) {
   const next = structuredClone(db);
 
   if (next.hero?.subtitle === HERO_SUBTITLE[0]) next.hero.subtitle = HERO_SUBTITLE[1];
+
+  if (next.hero?.badge === HERO_BADGE[0]) next.hero.badge = HERO_BADGE[1];
 
   for (const plan of next.plans || []) {
     plan.tagline = TAGLINES[plan.tagline] || plan.tagline;
