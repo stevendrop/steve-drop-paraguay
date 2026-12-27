@@ -61,4 +61,4 @@ function database(db) {
   };
 }
 
-module.exports = { solicitud, database, hasReceipt, isObject };
+module.exports = { text, solicitud, database, hasReceipt, isObject };

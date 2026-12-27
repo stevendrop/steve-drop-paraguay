@@ -225,6 +225,16 @@ async function writeDB(data) {
   if (MONGODB_URI) await saveDoc(COLLECTION_KEY, data);
 }
 
+// Valores sueltos que no forman parte de la base que edita el panel
+async function readValue(key) {
+  if (!MONGODB_URI) return null;
+  return (await KVStore.findOne({ key }).lean())?.value || null;
+}
+
+async function saveValue(key, value) {
+  if (MONGODB_URI) await saveDoc(key, value);
+}
+
 function getAuth() {
   return authCache;
 }
@@ -234,4 +244,4 @@ async function saveAuth(auth) {
   authCache = auth;
 }
 
-module.exports = { readDB, writeDB, whenReady, getAuth, saveAuth };
+module.exports = { readDB, writeDB, whenReady, readValue, saveValue, getAuth, saveAuth };

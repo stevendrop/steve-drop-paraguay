@@ -6,6 +6,7 @@ const auth = require('./auth');
 const sanitize = require('./sanitize');
 const rateLimit = require('./rate-limit');
 const { latestVideos } = require('./youtube');
+const leadRoutes = require('./leads');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -101,6 +102,9 @@ app.post('/api/admin/db', auth.requireAdmin, express.json({ limit: '50mb' }), wr
   await writeDB(sanitize.database(req.body));
   res.json({ success: true, message: 'Base de datos guardada exitosamente' });
 }));
+
+// ─── Página de captación (/regalo) y sus contactos ───────────────────────────
+leadRoutes(app, { needsDB, noStore, wrap });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'No encontrado' }));
 

@@ -326,6 +326,12 @@
           <span id="badgeMembersCount" class="px-2 py-0.5 rounded-full bg-white/10 text-white text-[10px] font-bold">0</span>
         </button>
 
+        <button onclick="switchTab('leads')" id="tab-btn-leads" class="px-4 py-2.5 rounded-xl font-medium text-xs text-slate-400 hover:text-white flex items-center gap-2 transition-all">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span>Contactos</span>
+          <span id="badgeLeadsCount" class="px-2 py-0.5 rounded-full bg-white/10 text-white text-[10px] font-bold">0</span>
+        </button>
+
         <button onclick="switchTab('plans')" id="tab-btn-plans" class="px-4 py-2.5 rounded-xl font-medium text-xs text-slate-400 hover:text-white flex items-center gap-2 transition-all">
           <i data-lucide="layers" class="w-4 h-4"></i>
           <span>Niveles y Precios</span>
@@ -451,6 +457,48 @@
         <!-- COMPACT HORIZONTAL MEMBERS LIST (VISTA DETALLES CON CONTROL MANUAL DE DIAS) -->
         <div id="membersContainer" class="space-y-3">
           <!-- Dynamically populated rows -->
+        </div>
+      </div>
+
+      <!-- CONTACTOS: PÁGINA DE CAPTACIÓN /regalo -->
+      <div id="tab-leads" class="hidden space-y-6">
+        <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-heading text-xl font-bold text-white">Página del regalo</h3>
+            <p id="leadPageStatus" class="text-sm text-slate-300 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/regalo" target="_blank" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold">Ver la página</a>
+            <button id="leadToggleBtn" onclick="toggleLeadPage()" class="px-4 py-2.5 rounded-xl text-xs font-bold"></button>
+          </div>
+        </div>
+
+        <form id="leadConfigForm" onsubmit="saveLeadConfig(event)" class="glass-card p-6 rounded-2xl space-y-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div><label for="leadWhatsapp" class="block text-xs font-bold text-slate-300 mb-1">WhatsApp nuevo, con código de país</label><input id="leadWhatsapp" inputmode="tel" placeholder="595981123456" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadGiftName" class="block text-xs font-bold text-slate-300 mb-1">Nombre del regalo</label><input id="leadGiftName" maxlength="80" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadGiftUrl" class="block text-xs font-bold text-slate-300 mb-1">Enlace del regalo (Drive, PDF o clase). Vacío: lo piden por WhatsApp</label><input id="leadGiftUrl" placeholder="https://" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadVideoUrl" class="block text-xs font-bold text-slate-300 mb-1">Video de YouTube (opcional)</label><input id="leadVideoUrl" placeholder="https://youtu.be/..." class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadHeadline" class="block text-xs font-bold text-slate-300 mb-1">Título</label><input id="leadHeadline" maxlength="120" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadHighlight" class="block text-xs font-bold text-slate-300 mb-1">Título, parte en celeste</label><input id="leadHighlight" maxlength="120" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <div><label for="leadSubtitle" class="block text-xs font-bold text-slate-300 mb-1">Texto debajo del título</label><textarea id="leadSubtitle" rows="6" maxlength="300" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm"></textarea></div>
+            <div><label for="leadItems" class="block text-xs font-bold text-slate-300 mb-1">Qué incluye el regalo: una cosa por línea, hasta 12</label><textarea id="leadItems" rows="6" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm"></textarea></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">Guardar página del regalo</button>
+            <p id="leadConfigMessage" role="status" class="text-sm font-bold"></p>
+          </div>
+        </form>
+
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-heading text-xl font-bold text-white">Personas registradas</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadLeads()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold">Actualizar</button>
+              <button onclick="exportLeads()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold">Descargar lista (CSV)</button>
+            </div>
+          </div>
+          <div id="leadsContainer" class="divide-y divide-white/10"></div>
         </div>
       </div>
 
@@ -1778,6 +1826,7 @@
       document.getElementById('headerActions').classList.remove('hidden');
       initDraftState();
       renderAllDashboardViews();
+      loadLeads();
     }
 
     function renderAllDashboardViews() {
@@ -1791,7 +1840,7 @@
     }
 
     function switchTab(tabId) {
-      ['solicitudes', 'members', 'plans', 'transfer', 'faqs', 'hero', 'settings'].forEach(t => {
+      ['solicitudes', 'members', 'leads', 'plans', 'transfer', 'faqs', 'hero', 'settings'].forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         const sec = document.getElementById(`tab-${t}`);
         if (t === tabId) {
@@ -3171,6 +3220,117 @@
       pushUndoState();
       updateHeroSettingsDraft();
       saveAllChangesToDB();
+    }
+
+    // ----------------------------------------------------
+    // CONTACTOS DE LA PÁGINA /regalo
+    // Se guardan aparte de la base del panel: el botón general de guardar no los toca.
+    // ----------------------------------------------------
+    let leads = [];
+    let leadConfig = null;
+    let leadConfigFilled = false;
+    const LEAD_FIELDS = { leadWhatsapp: 'whatsapp', leadGiftName: 'giftName', leadGiftUrl: 'giftUrl', leadVideoUrl: 'videoUrl', leadHeadline: 'headline', leadHighlight: 'highlight', leadSubtitle: 'subtitle' };
+
+    async function loadLeads() {
+      try {
+        const res = await fetch('/api/admin/leads');
+        if (res.status === 401) return sessionExpired();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        leads = data.leads;
+        leadConfig = data.config;
+        // Actualizar la lista no borra lo que se está escribiendo en el formulario
+        if (!leadConfigFilled) fillLeadConfig();
+        renderLeads();
+      } catch (err) {
+        document.getElementById('leadsContainer').textContent = 'No se pudieron cargar los contactos. Toca Actualizar.';
+      }
+    }
+
+    function fillLeadConfig() {
+      for (const [id, key] of Object.entries(LEAD_FIELDS)) document.getElementById(id).value = leadConfig[key] || '';
+      document.getElementById('leadItems').value = leadConfig.items.join('\n');
+      leadConfigFilled = true;
+    }
+
+    function renderLeads() {
+      const on = leadConfig.enabled;
+      document.getElementById('leadPageStatus').textContent = on
+        ? 'Activa: cualquiera con el enlace stevedrop.com/regalo puede registrarse.'
+        : 'Apagada: solo tú la ves mientras tengas el panel abierto.';
+      const btn = document.getElementById('leadToggleBtn');
+      btn.textContent = on ? 'Apagar página' : 'Activar página';
+      btn.className = 'px-4 py-2.5 rounded-xl text-xs font-black ' + (on ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950');
+      document.getElementById('badgeLeadsCount').textContent = leads.filter(l => !l.test).length;
+
+      const box = document.getElementById('leadsContainer');
+      box.textContent = leads.length ? '' : 'Todavía no se registró nadie.';
+      const add = (parent, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; };
+      leads.slice(0, 300).forEach(l => {
+        const row = add(box, 'div', 'py-3 flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-sm', '');
+        const who = add(row, 'div', 'md:flex-1 min-w-0', '');
+        add(who, 'p', 'font-bold text-white break-words', l.name + (l.test ? ' (prueba)' : ''));
+        add(who, 'p', 'text-slate-400 break-all', l.email);
+        add(row, 'p', 'text-slate-400 md:w-56', new Date(l.createdAt).toLocaleString('es-PY', { dateStyle: 'short', timeStyle: 'short' }) + (l.source ? ' · ' + l.source : ''));
+        const wa = add(row, 'a', 'text-emerald-400 font-bold hover:underline md:w-40', '+' + l.phone);
+        wa.href = 'https://wa.me/' + l.phone;
+        wa.target = '_blank';
+        wa.rel = 'noopener';
+        add(row, 'button', 'text-slate-400 hover:text-rose-400 font-bold text-left', 'Borrar').onclick = () => removeLead(l);
+      });
+      if (leads.length > 300) add(box, 'p', 'pt-3 text-slate-400 text-sm', `Se muestran los 300 más recientes de ${leads.length}. Descarga la lista para verlos todos.`);
+    }
+
+    async function sendLeadConfig(enabled) {
+      const msg = document.getElementById('leadConfigMessage');
+      const show = (ok, text) => { msg.className = 'text-sm font-bold ' + (ok ? 'text-emerald-400' : 'text-rose-400'); msg.textContent = text; };
+      if (!leadConfig) return show(false, 'Todavía no se cargaron los datos. Toca Actualizar.');
+      const body = { enabled, items: document.getElementById('leadItems').value.split('\n') };
+      for (const [id, key] of Object.entries(LEAD_FIELDS)) body[key] = document.getElementById(id).value.trim();
+      try {
+        const result = await postJSON('/api/admin/leads/config', body);
+        if (result.status === 401) return sessionExpired();
+        if (!result.ok) return show(false, result.data.error || 'No se pudo guardar.');
+        const changed = leadConfig.enabled !== result.data.config.enabled;
+        leadConfig = result.data.config;
+        fillLeadConfig();
+        renderLeads();
+        show(true, changed ? (enabled ? 'Página activada.' : 'Página apagada.') : 'Guardado.');
+      } catch (err) {
+        show(false, 'No se pudo conectar con el servidor.');
+      }
+    }
+
+    function saveLeadConfig(e) {
+      e.preventDefault();
+      sendLeadConfig(!!leadConfig && leadConfig.enabled);
+    }
+
+    function toggleLeadPage() {
+      const on = !!leadConfig && leadConfig.enabled;
+      if (confirm(on ? '¿Apagar la página del regalo? Nadie más podrá registrarse.' : '¿Activar la página del regalo? Cualquiera con el enlace podrá verla.')) sendLeadConfig(!on);
+    }
+
+    async function removeLead(lead) {
+      if (!confirm(`¿Borrar a ${lead.name} de la lista? No se puede deshacer.`)) return;
+      const res = await fetch('/api/admin/leads/' + lead.id, { method: 'DELETE' }).catch(() => null);
+      if (res && res.status === 401) return sessionExpired();
+      if (!res || !res.ok) return alert('No se pudo borrar. Intenta de nuevo.');
+      leads = leads.filter(l => l.id !== lead.id);
+      renderLeads();
+    }
+
+    function exportLeads() {
+      const real = leads.filter(l => !l.test);
+      if (!real.length) return alert('Todavía no hay contactos para descargar.');
+      // El apóstrofo evita que Excel ejecute un nombre que empiece como fórmula
+      const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+      const rows = [['Nombre', 'Correo', 'WhatsApp', 'Origen', 'Fecha'], ...real.map(l => [l.name, l.email, l.phone, l.source, new Date(l.createdAt).toLocaleString('es-PY')])];
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      link.download = 'contactos-stevedrop.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 
     // ----------------------------------------------------

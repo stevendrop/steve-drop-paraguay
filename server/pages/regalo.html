@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu regalo | Steve Drop</title>
+  <meta name="description" content="Déjame tus datos y llévate gratis el material para empezar a vender por internet con Dropi.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Un regalo para empezar a vender por internet">
+  <meta property="og:description" content="Déjame tus datos y te lo llevas gratis.">
+  <meta property="og:image" content="https://stevedrop.com/og_banner_v2.jpg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg: #040711; --panel: #0b1326; --line: #22304d; --ink: #f8fafc; --soft: #b6c2d6; --sky: #38bdf8; --wa: #25d366; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: radial-gradient(90% 700px at 50% -120px, #0d2f5e 0%, transparent 70%) no-repeat var(--bg); color: var(--ink); font: 17px/1.55 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    main, footer { width: min(1040px, 100% - 36px); margin-inline: auto; }
+    h1, h2 { line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; margin: 0; font-weight: 800; }
+    a { color: var(--sky); }
+    :focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+
+    .draft { background: #facc15; color: #1c1917; text-align: center; padding: 10px 18px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .logo { display: block; width: max-content; margin: 26px auto 0; font-weight: 800; font-size: 21px; color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
+    .logo span { color: var(--sky); }
+
+    .hero { text-align: center; padding: 38px 0 40px; }
+    h1 { font-size: clamp(32px, 6.2vw, 56px); }
+    h1 span { display: block; color: var(--sky); }
+    .hero p { max-width: 600px; margin: 18px auto 26px; color: var(--soft); text-wrap: pretty; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 14px 26px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #03101f; font: 800 17px/1.2 'Plus Jakarta Sans', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn.wa { background: var(--wa); color: #04220f; }
+    .btn.line { background: none; border: 1px solid #3b4d72; color: var(--ink); }
+    .hero .btn { width: min(330px, 100%); margin-inline: auto; }
+
+    .video { position: relative; aspect-ratio: 16/9; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #0a1224; color: var(--soft); display: grid; place-items: center; font: inherit; }
+    button.video { cursor: pointer; }
+    .video img, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+    .play { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 24px 14px 18px; border-radius: 99px; background: var(--sky); color: #03101f; font-weight: 800; }
+    .play::before { content: ""; border-left: 17px solid; border-block: 10px solid transparent; }
+
+    .stock { padding: 72px 0 0; }
+    .stock h2, .form h2 { font-size: clamp(27px, 4.4vw, 40px); text-align: center; }
+    .shelf { list-style: none; margin: 34px 0 0; padding: 0 14px; border-radius: 20px; overflow: hidden; background: linear-gradient(#0a1428, #0c1931); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shelf li { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 34px 10px 18px; }
+    /* tabla del estante: la última caja la estira hasta el borde */
+    .shelf li::after { content: ""; position: absolute; left: -40px; width: 1200px; bottom: 0; height: 18px; background: linear-gradient(#35507f, #1b2c4d); }
+    .box { position: relative; z-index: 1; width: min(250px, 100%); height: var(--h); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; border-radius: 4px 4px 2px 2px; background: linear-gradient(100deg, #d9a566 0 82%, #b98549 82%); box-shadow: inset 0 12px 0 #e6b87d, 0 0 26px #0005; }
+    .box::before { content: ""; position: absolute; top: 0; left: 50%; width: 38px; height: 46%; margin-left: -19px; background: #f3dcb6b0; }
+    .tag { position: relative; background: #fffdf8; color: #1b1410; border-radius: 4px; padding: 11px 12px 12px; font-weight: 800; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+    .tag::before { content: ""; display: block; height: 13px; width: 62px; margin-bottom: 9px; background: repeating-linear-gradient(90deg, #1b1410 0 2px, transparent 2px 4px, #1b1410 4px 7px, transparent 7px 9px); }
+
+    .form { max-width: 560px; margin: 72px auto 0; padding: 38px 34px; border-radius: 24px; background: var(--panel); border: 1px solid #2b4470; scroll-margin-top: 24px; }
+    form > p:not(.err), .done > p { text-align: center; color: var(--soft); margin: 12px 0 26px; }
+    label.f { display: block; font-weight: 700; font-size: 15px; margin: 18px 0 7px; }
+    input, select { width: 100%; height: 54px; padding: 0 16px; border-radius: 12px; border: 1px solid #3b4d72; background: #060c1a; color: var(--ink); font: 400 17px 'Plus Jakarta Sans', system-ui, sans-serif; }
+    input::placeholder { color: #8391aa; }
+    .tel { display: grid; grid-template-columns: 128px 1fr; gap: 10px; }
+    .tel select { padding: 0 8px; }
+    .ok { display: grid; grid-template-columns: 24px 1fr; gap: 12px; margin: 22px 0; font-size: 15px; color: var(--soft); cursor: pointer; }
+    .ok input { width: 24px; height: 24px; accent-color: var(--sky); margin: 0; }
+    .trap { position: absolute; left: -9999px; }
+    .err { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: #4c1220; color: #ffd9df; font-size: 15px; font-weight: 600; }
+    details { margin-top: 20px; font-size: 14px; color: var(--soft); }
+    summary { cursor: pointer; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+    .done { text-align: center; outline: 0; }
+    .done .btn { margin-top: 14px; }
+    .check { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; }
+
+    footer { text-align: center; padding: 56px 0 44px; font-size: 14px; color: #97a5bd; }
+    @media (max-width: 640px) {
+      .hero { padding: 30px 0 34px; }
+      .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 6px; }
+      .shelf li { padding-inline: 7px; }
+      .box { padding: 9px; }
+      .tag { font-size: 14px; padding: 9px; }
+      .form { padding: 30px 20px; }
+      .stock { padding-top: 56px; } .form { margin-top: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="draft" id="draft" hidden>Borrador: solo tú ves esta página, porque tienes el panel abierto.<span id="draftItems" hidden> Las cajas son ejemplos hasta que cargues tu regalo.</span></div>
+  <a class="logo" href="/">Steve<span>Drop</span></a>
+
+  <main>
+    <section class="hero">
+      <h1><b id="headline" style="font-weight:inherit"></b> <span id="highlight"></span></h1>
+      <p id="subtitle"></p>
+      <a class="btn" href="#registro">Quiero mi regalo</a>
+    </section>
+
+    <div id="videoSlot"></div>
+
+    <section class="stock">
+      <h2 id="stockTitle">Esto es lo que te llevas</h2>
+      <ul class="shelf" id="shelf"></ul>
+    </section>
+
+    <section class="form" id="registro">
+      <form id="leadForm" novalidate>
+        <h2>Llévatelo gratis</h2>
+        <p>Completa tus datos y te lo entrego enseguida.</p>
+        <label class="f" for="name">Nombre</label>
+        <input id="name" name="name" autocomplete="name" maxlength="80" placeholder="Tu nombre" required>
+        <label class="f" for="phone">WhatsApp</label>
+        <div class="tel">
+          <select id="country" name="country" aria-label="País" autocomplete="tel-country-code"></select>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="0981 123 456" required>
+        </div>
+        <label class="f" for="email">Correo</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="tucorreo@gmail.com" required>
+        <div class="trap" aria-hidden="true"><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="ok" for="consent"><input id="consent" type="checkbox"><span>Acepto recibir el regalo e información de Steve Drop por WhatsApp y correo.</span></label>
+        <p class="err" id="error" role="alert" hidden></p>
+        <button class="btn" id="send" type="submit">Quiero mi regalo</button>
+        <details>
+          <summary>Qué hacemos con tus datos</summary>
+          Guardamos tu nombre, WhatsApp y correo para entregarte el regalo y contarte sobre la formación de Steve Drop. Si quieres que los borremos o dejar de recibir mensajes, escríbenos por WhatsApp.
+        </details>
+      </form>
+
+      <div class="done" id="done" tabindex="-1" hidden>
+        <div class="check"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#04220f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 id="doneTitle"></h2>
+        <p id="doneText"></p>
+        <a class="btn" id="giftBtn" target="_blank" rel="noopener" hidden>Abrir mi regalo</a>
+        <a class="btn wa" id="waBtn" target="_blank" rel="noopener" hidden></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Steve Drop · Los resultados dependen del trabajo de cada persona.</footer>
+
+  <script type="application/json" id="data">"__DATA__"</script>
+  <script>
+  {
+    const $ = id => document.getElementById(id);
+    const data = JSON.parse($('data').textContent);
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+    $('headline').textContent = data.headline;
+    $('highlight').textContent = data.highlight;
+    $('subtitle').textContent = data.subtitle;
+    if (data.giftName) $('stockTitle').textContent = data.giftName + ': esto es lo que te llevas';
+
+    // Los ejemplos solo aparecen en el borrador: sin contenido real no se puede activar la página
+    const examples = !data.items.length;
+    const items = examples ? ['Guía para empezar con Dropi', 'Lista de productos', 'Plantilla de anuncio', 'Calculadora de ganancias', 'Mensajes para WhatsApp', 'Clase grabada'] : data.items;
+    $('draft').hidden = !data.draft;
+    $('draftItems').hidden = !examples;
+    items.forEach((name, i) => {
+      const li = make('li'), box = make('div', 'box');
+      box.style.setProperty('--h', [196, 168, 212, 180, 204, 172][i % 6] + 'px');
+      box.append(make('div', 'tag', name));
+      li.append(box);
+      $('shelf').append(li);
+    });
+
+    if (data.videoId) {
+      const b = make('button', 'video');
+      b.type = 'button';
+      const img = make('img');
+      img.alt = '';
+      img.src = `https://i.ytimg.com/vi/${data.videoId}/maxresdefault.jpg`;
+      img.onload = () => { if (img.naturalWidth < 200) img.src = `https://i.ytimg.com/vi/${data.videoId}/hqdefault.jpg`; };
+      img.onerror = () => { img.onerror = null; img.src = `https://i.ytimg.com/vi/${data.videoId}/hqdefault.jpg`; };
+      b.append(img, make('span', 'play', 'Ver el video'));
+      b.onclick = () => {
+        const box = make('div', 'video'), f = make('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${data.videoId}?autoplay=1&rel=0&playsinline=1`;
+        f.title = 'Video de presentación';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        box.append(f);
+        b.replaceWith(box);
+      };
+      $('videoSlot').append(b);
+    } else if (data.draft) {
+      $('videoSlot').append(make('div', 'video', 'Aquí va tu video de presentación'));
+    }
+
+    ['PY 595', 'AR 54', 'BR 55', 'BO 591', 'UY 598', 'CL 56', 'PE 51', 'CO 57', 'EC 593', 'VE 58', 'MX 52', 'GT 502', 'SV 503', 'HN 504', 'NI 505', 'CR 506', 'PA 507', 'US 1', 'ES 34'].forEach(c => {
+      const [name, code] = c.split(' ');
+      $('country').append(new Option(`${name} +${code}`, code));
+    });
+    $('country').onchange = () => { $('phone').placeholder = $('country').value === '595' ? '0981 123 456' : 'Tu número'; };
+
+    const fail = (text, field) => { $('error').textContent = text; $('error').hidden = false; if (field) $(field).focus(); };
+    const params = new URLSearchParams(location.search);
+
+    $('leadForm').onsubmit = async e => {
+      e.preventDefault();
+      $('error').hidden = true;
+      const name = $('name').value.trim(), email = $('email').value.trim(), phone = $('phone').value;
+      if (name.length < 2) return fail('Escribe tu nombre.', 'name');
+      if (phone.replace(/\D/g, '').length < 7) return fail('Revisa tu número de WhatsApp.', 'phone');
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return fail('Revisa tu correo, parece incompleto.', 'email');
+      if (!$('consent').checked) return fail('Marca la casilla para poder enviarte el regalo.', 'consent');
+      $('send').disabled = true;
+      $('send').textContent = 'Enviando…';
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, country: $('country').value, consent: true, website: $('website').value, source: params.get('utm_source') || params.get('src') || '' })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) return fail(out.error || 'No pudimos guardar tus datos. Intenta de nuevo en unos segundos.');
+        finish(name, out);
+      } catch {
+        fail('Parece que no hay conexión. Revisa tu internet e intenta de nuevo.');
+      } finally {
+        $('send').disabled = false;
+        $('send').textContent = 'Quiero mi regalo';
+      }
+    };
+
+    function finish(name, out) {
+      const gift = data.giftName || 'mi regalo';
+      $('doneTitle').textContent = `¡Listo, ${name.split(' ')[0]}!`;
+      $('doneText').textContent = out.giftUrl ? 'Tu regalo ya está disponible.' : 'Escríbeme por WhatsApp y te lo envío.';
+      if (out.giftUrl) { $('giftBtn').href = out.giftUrl; $('giftBtn').hidden = false; }
+      if (out.whatsapp) {
+        const msg = out.giftUrl ? `Hola Steve, soy ${name}. Acabo de registrarme en tu web y quiero saber más.` : `Hola Steve, soy ${name}. Me registré en tu web y quiero recibir: ${gift}.`;
+        $('waBtn').href = `https://wa.me/${out.whatsapp}?text=${encodeURIComponent(msg)}`;
+        $('waBtn').textContent = out.giftUrl ? 'Escribirle a Steve por WhatsApp' : 'Pedir mi regalo por WhatsApp';
+        $('waBtn').hidden = false;
+      } else if (data.draft) {
+        $('doneText').textContent = 'Aquí aparecerán el botón de WhatsApp y el del regalo cuando los cargues en el panel.';
+      }
+      $('leadForm').hidden = true;
+      $('done').hidden = false;
+      $('done').focus({ preventScroll: true });
+      $('registro').scrollIntoView({ block: 'center' });
+    }
+  }
+  </script>
+</body>
+</html>
