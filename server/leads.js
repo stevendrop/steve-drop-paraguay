@@ -9,6 +9,7 @@ const auth = require('./auth');
 const rateLimit = require('./rate-limit');
 const { text, isObject } = require('./sanitize');
 const { readValue, saveValue } = require('./db');
+const systeme = require('./systeme');
 
 const CONFIG_KEY = 'STEVE_DROP_LEAD_PAGE_V1';
 const MAX_LISTED = 10000;
@@ -29,7 +30,8 @@ const DEFAULTS = {
 const Lead = mongoose.models.Lead || mongoose.model('Lead', new mongoose.Schema({
   key: { type: String, required: true, unique: true },
   name: String, email: String, phone: String, source: String,
-  test: Boolean, createdAt: Date, lastAt: Date
+  test: Boolean, createdAt: Date, lastAt: Date,
+  sync: String, syncError: String // envío a systeme.io: pending, ok o error
 }, { collection: 'leads', versionKey: false }));
 
 const memory = new Map(); // solo en modo de prueba, sin MongoDB
@@ -102,11 +104,11 @@ async function saveLead(lead, test) {
   const now = new Date();
   if (!usesMongo()) {
     const old = memory.get(key);
-    memory.set(key, { _id: old?._id || String(now.getTime()) + memory.size, key, ...lead, createdAt: old?.createdAt || now, lastAt: now, test: old ? old.test && test : test });
+    memory.set(key, { _id: old?._id || String(now.getTime()) + memory.size, key, ...lead, sync: old?.sync || 'pending', createdAt: old?.createdAt || now, lastAt: now, test: old ? old.test && test : test });
     return;
   }
   const { source, ...person } = lead;
-  const first = { createdAt: now, source };
+  const first = { createdAt: now, source, sync: 'pending' };
   const always = { ...person, lastAt: now };
   // Una prueba del panel nunca convierte en prueba a un contacto real
   if (test) first.test = true; else always.test = false;
@@ -121,6 +123,41 @@ const listLeads = () => usesMongo()
   ? Lead.find({}).sort({ createdAt: -1 }).limit(MAX_LISTED).lean()
   : Promise.resolve([...memory.values()].reverse());
 
+const pendingLeads = () => usesMongo()
+  ? Lead.find({ sync: 'pending' }).sort({ createdAt: 1 }).limit(100).lean()
+  : Promise.resolve([...memory.values()].filter(l => l.sync === 'pending'));
+
+async function markSync(lead, sync, syncError = '') {
+  if (usesMongo()) return Lead.updateOne({ key: lead.key }, { $set: { sync, syncError } });
+  Object.assign(memory.get(lead.key) || {}, { sync, syncError });
+}
+
+// ─── Envío a systeme.io ───────────────────────────────────────────────────────
+// Va aparte del registro: si systeme.io falla, la persona igual recibe su regalo y se reintenta.
+let syncing = null;
+let syncProblem = '';
+async function syncAll() {
+  if (!(await systeme.isConnected())) return;
+  for (let batch; (batch = await pendingLeads()).length;) {
+    for (const lead of batch) {
+      try {
+        await systeme.sendContact(lead);
+        await markSync(lead, 'ok');
+        syncProblem = '';
+      } catch (err) {
+        if (err.kind !== 'data') { syncProblem = err.kind ? err.message : 'No se pudo completar el envío.'; return; }
+        await markSync(lead, 'error', err.message);
+      }
+    }
+  }
+}
+// Un solo envío a la vez; quien llega durante otro espera su turno para no quedar afuera
+function sync() {
+  const run = (syncing || Promise.resolve()).then(syncAll).catch(err => console.error('systeme.io:', err.message));
+  syncing = run;
+  return run;
+}
+
 async function deleteLead(id) {
   if (usesMongo()) return Lead.deleteOne({ _id: id });
   for (const [key, lead] of memory) if (lead._id === id) memory.delete(key);
@@ -134,6 +171,7 @@ function publicView(c, draft) {
 }
 
 module.exports = function leadRoutes(app, { needsDB, noStore, wrap }) {
+  setInterval(sync, 10 * 60 * 1000).unref();
   const small = express.json({ limit: '10kb' });
 
   // Apagada, la página solo la ve quien tiene la sesión del panel abierta.
@@ -158,13 +196,15 @@ module.exports = function leadRoutes(app, { needsDB, noStore, wrap }) {
     // Campo invisible: solo lo completan los robots
     if (!req.body.website) await saveLead(lead.value, test);
     res.json({ success: true, giftUrl: c.giftUrl, whatsapp: c.whatsapp });
+    if (!req.body.website) sync();
   }));
 
   app.get('/api/admin/leads', auth.requireAdmin, wrap(async (req, res) => {
     const leads = await listLeads();
     res.json({
       config: await getConfig(),
-      leads: leads.map(l => ({ id: String(l._id), name: l.name, email: l.email, phone: l.phone, source: l.source || '', test: !!l.test, createdAt: l.createdAt }))
+      mail: { connected: await systeme.isConnected(), tag: systeme.TAG, problem: syncProblem },
+      leads: leads.map(l => ({ id: String(l._id), name: l.name, email: l.email, phone: l.phone, source: l.source || '', test: !!l.test, createdAt: l.createdAt, sync: l.sync || 'pending', syncError: l.syncError || '' }))
     });
   }));
   app.post('/api/admin/leads/config', auth.requireAdmin, small, wrap(async (req, res) => {
@@ -174,6 +214,29 @@ module.exports = function leadRoutes(app, { needsDB, noStore, wrap }) {
     await saveValue(CONFIG_KEY, clean.value);
     config = clean.value;
     res.json({ success: true, config });
+  }));
+  app.post('/api/admin/leads/systeme', auth.requireAdmin, small, wrap(async (req, res) => {
+    const apiKey = String(req.body?.apiKey || '').trim();
+    if (!/^[\x21-\x7e]{20,300}$/.test(apiKey)) return res.status(400).json({ error: 'Pega la clave completa de systeme.io.' });
+    try {
+      await systeme.connect(apiKey);
+    } catch (err) {
+      if (!err.kind) throw err;
+      return res.status(400).json({ error: 'No se pudo conectar: ' + err.message });
+    }
+    syncProblem = '';
+    await sync();
+    res.json({ success: true });
+  }));
+  app.delete('/api/admin/leads/systeme', auth.requireAdmin, wrap(async (req, res) => {
+    await systeme.disconnect();
+    syncProblem = '';
+    res.json({ success: true });
+  }));
+  app.post('/api/admin/leads/sync', auth.requireAdmin, wrap(async (req, res) => {
+    for (const lead of await listLeads()) if (lead.sync !== 'ok') await markSync(lead, 'pending');
+    await sync();
+    res.json({ success: true });
   }));
   app.delete('/api/admin/leads/:id', auth.requireAdmin, wrap(async (req, res) => {
     if (!/^[a-f0-9]{1,40}$/i.test(req.params.id)) return res.status(400).json({ error: 'Contacto inválido' });

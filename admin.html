@@ -490,6 +490,22 @@
           </div>
         </form>
 
+        <form onsubmit="connectSysteme(event)" class="glass-card p-6 rounded-2xl space-y-4">
+          <div>
+            <h3 class="font-heading text-xl font-bold text-white">Correos automáticos con systeme.io</h3>
+            <p id="mailStatus" class="text-sm text-slate-300 mt-1"></p>
+          </div>
+          <div id="mailConnect" class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[220px]"><label for="mailKey" class="block text-xs font-bold text-slate-300 mb-1">Clave de systeme.io (Ajustes → Claves API públicas)</label><input id="mailKey" type="password" autocomplete="off" class="w-full px-4 py-2.5 rounded-xl glass-input text-sm" /></div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">Conectar</button>
+          </div>
+          <div id="mailActions" class="flex flex-wrap gap-2 hidden">
+            <button type="button" onclick="retrySysteme()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold">Enviar los que faltan</button>
+            <button type="button" onclick="disconnectSysteme()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-white text-xs font-bold">Desconectar</button>
+          </div>
+          <p id="mailMessage" role="status" class="text-sm font-bold"></p>
+        </form>
+
         <div class="glass-card p-6 rounded-2xl space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-heading text-xl font-bold text-white">Personas registradas</h3>
@@ -3229,6 +3245,7 @@
     let leads = [];
     let leadConfig = null;
     let leadConfigFilled = false;
+    let leadMail = null;
     const LEAD_FIELDS = { leadWhatsapp: 'whatsapp', leadGiftName: 'giftName', leadGiftUrl: 'giftUrl', leadVideoUrl: 'videoUrl', leadHeadline: 'headline', leadHighlight: 'highlight', leadSubtitle: 'subtitle' };
 
     async function loadLeads() {
@@ -3239,6 +3256,7 @@
         const data = await res.json();
         leads = data.leads;
         leadConfig = data.config;
+        leadMail = data.mail;
         // Actualizar la lista no borra lo que se está escribiendo en el formulario
         if (!leadConfigFilled) fillLeadConfig();
         renderLeads();
@@ -3263,6 +3281,13 @@
       btn.className = 'px-4 py-2.5 rounded-xl text-xs font-black ' + (on ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950');
       document.getElementById('badgeLeadsCount').textContent = leads.filter(l => !l.test).length;
 
+      const waiting = leads.filter(l => l.sync !== 'ok').length;
+      document.getElementById('mailStatus').textContent = !leadMail.connected
+        ? 'Sin conectar: los registros se guardan aquí, pero no reciben correos.'
+        : `Conectado: cada registro pasa a systeme.io con la etiqueta «${leadMail.tag}».` + (waiting ? (waiting === 1 ? " Falta 1 por enviar." : ` Faltan ${waiting} por enviar.`) : '') + (leadMail.problem ? ' ' + leadMail.problem : '');
+      document.getElementById('mailConnect').classList.toggle('hidden', leadMail.connected);
+      document.getElementById('mailActions').classList.toggle('hidden', !leadMail.connected);
+
       const box = document.getElementById('leadsContainer');
       box.textContent = leads.length ? '' : 'Todavía no se registró nadie.';
       const add = (parent, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; };
@@ -3271,6 +3296,7 @@
         const who = add(row, 'div', 'md:flex-1 min-w-0', '');
         add(who, 'p', 'font-bold text-white break-words', l.name + (l.test ? ' (prueba)' : ''));
         add(who, 'p', 'text-slate-400 break-all', l.email);
+        if (leadMail.connected && l.sync !== 'ok') add(who, 'p', 'text-amber-300 text-xs break-words', l.sync === 'error' ? 'systeme.io lo rechazó: ' + l.syncError : 'Falta enviar a systeme.io');
         add(row, 'p', 'text-slate-400 md:w-56', new Date(l.createdAt).toLocaleString('es-PY', { dateStyle: 'short', timeStyle: 'short' }) + (l.source ? ' · ' + l.source : ''));
         const wa = add(row, 'a', 'text-emerald-400 font-bold hover:underline md:w-40', '+' + l.phone);
         wa.href = 'https://wa.me/' + l.phone;
@@ -3311,8 +3337,34 @@
       if (confirm(on ? '¿Apagar la página del regalo? Nadie más podrá registrarse.' : '¿Activar la página del regalo? Cualquiera con el enlace podrá verla.')) sendLeadConfig(!on);
     }
 
+    async function mailAction(method, url, body, done) {
+      const msg = document.getElementById('mailMessage');
+      const show = (ok, text) => { msg.className = 'text-sm font-bold ' + (ok ? 'text-emerald-400' : 'text-rose-400'); msg.textContent = text; };
+      show(true, 'Un momento...');
+      try {
+        const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+        if (res.status === 401) return sessionExpired();
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) return show(false, out.error || 'No se pudo completar.');
+        document.getElementById('mailKey').value = '';
+        await loadLeads();
+        show(true, done);
+      } catch (err) {
+        show(false, 'No se pudo conectar con el servidor.');
+      }
+    }
+
+    function connectSysteme(e) {
+      e.preventDefault();
+      mailAction('POST', '/api/admin/leads/systeme', { apiKey: document.getElementById('mailKey').value }, 'systeme.io quedó conectado.');
+    }
+    const retrySysteme = () => mailAction('POST', '/api/admin/leads/sync', undefined, 'Listo, se intentó el envío.');
+    function disconnectSysteme() {
+      if (confirm('¿Desconectar systeme.io? Los nuevos registros dejarán de recibir correos.')) mailAction('DELETE', '/api/admin/leads/systeme', undefined, 'Desconectado.');
+    }
+
     async function removeLead(lead) {
-      if (!confirm(`¿Borrar a ${lead.name} de la lista? No se puede deshacer.`)) return;
+      if (!confirm(`¿Borrar a ${lead.name} de la lista? No se puede deshacer.${lead.sync === 'ok' ? ' En systeme.io sigue guardado: bórralo también ahí.' : ''}`)) return;
       const res = await fetch('/api/admin/leads/' + lead.id, { method: 'DELETE' }).catch(() => null);
       if (res && res.status === 401) return sessionExpired();
       if (!res || !res.ok) return alert('No se pudo borrar. Intenta de nuevo.');
