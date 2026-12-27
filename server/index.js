@@ -126,6 +126,9 @@ const setCache = (res, file) => {
     res.set('Cache-Control', res.req.query.v ? 'public, max-age=31536000, immutable' : 'no-cache');
   } else if (rel.startsWith('img/')) {
     res.set('Cache-Control', 'public, max-age=2592000');
+  } else if (rel.startsWith('guias/')) {
+    // Regalos descargables: siempre la última versión y fuera de los buscadores.
+    res.set({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
   } else if (/\.html$/.test(rel)) {
     res.set('Cache-Control', 'no-cache');
   }
